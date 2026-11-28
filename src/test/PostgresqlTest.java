@@ -1,21 +1,19 @@
-import org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-
 import com.bankingapp.util.ConnectionUtil;
-import com.mongodb.internal.VisibleForTesting;
 import org.junit.jupiter.api.Test;
+
 import java.sql.Connection;
 
-class PostregresqlTest {
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
+class PostgresqlTest {
     private Connection connection;
 
     /// Test for getConnection_prop
-    @test
+    @Test
     void connectDB() {
-
-        connection = ConnectionUtil.getConnection_prop();
-
-        assertDoes
+        assertThrows(
+                () -> ConnectionUtil.getConnection_prop()
+        );
     }
 
 }
