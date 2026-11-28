@@ -1,17 +1,34 @@
 package com.bankingapp;
 
-import com.bankingapp.util.ConnectionUtil;
-import com.bankingapp.util.MongoConnectionUtil;
+import com.bankingapp.model.Customer;
+
+import com.bankingapp.util.Postgres.ConnectionUtil;
+import com.bankingapp.util.MongoDB.MongoConnectionUtil;
 import com.mongodb.MongoException;
 import com.mongodb.client.MongoClient;
 import org.bson.Document;
+
+import com.bankingapp.dao.Customer.CustomerDao;
+import com.bankingapp.dao.Customer.CustomerDaoImpl;
 
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import java.time.LocalDate;
+
 public class Main {
     public static void main(String[] args) {
+
+    CustomerDao dao = new CustomerDaoImpl();
+    Customer c = dao.findById(1L);
+    if (c == null) {
+        System.out.println("Not found — did you run sample_data.sql?");
+    } else {
+        System.out.println(c.getUsername());   // expect: alice
+        System.out.println(c.getFirstName());  // expect: Alice
+    }
+    
         try (Connection conn = ConnectionUtil.getConnection_prop()) {
             System.out.println("Connected to PostgresSQL");
         } catch (SQLException e) {

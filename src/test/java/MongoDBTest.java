@@ -1,5 +1,5 @@
-import com.bankingapp.util.ConnectionUtil;
-import com.bankingapp.util.MongoConnectionUtil;
+import com.bankingapp.util.Postgres.ConnectionUtil;
+import com.bankingapp.util.MongoDB.MongoConnectionUtil;
 import com.mongodb.MongoException;
 import org.junit.jupiter.api.Test;
 
