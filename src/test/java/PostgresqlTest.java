@@ -11,7 +11,7 @@ class PostgresqlTest {
     /// Test for getConnection_prop
     @Test
     void connectDB() {
-        assertThrows(
+        assertDoesNotThrow(
                 () -> ConnectionUtil.getConnection_prop()
         );
     }
