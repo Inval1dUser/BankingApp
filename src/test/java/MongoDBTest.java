@@ -25,7 +25,10 @@ public class MongoDBTest {
     void pingMongoDB() throws IOException {
         MongoClient client = MongoConnectionUtil.getClient();
         Bson command = new BsonDocument("ping", new BsonInt64(1));
-        Document commandResult = client.getDatabase(MongoConnectionUtil.getDatabaseName()).runCommand(command);
+
+        assertDoesNotThrow(
+                () -> client.getDatabase("admin").runCommand(command)
+        );
     }
 
     /** Test for MongoConnectionUtil.getClient()
