@@ -162,8 +162,7 @@ public class Main {
         if (saved != null) {
             System.out.println("create ok");
             List<Transaction> after = txDao.findByAccountNum(1000000001L);
-            System.out.println(after.size()); // one more than before
-        } else {
+            System.out.println(after.size());
             System.out.println("create failed");
         }
     }
