@@ -2,19 +2,19 @@ package com.bankingapp.model;
 
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.util.List;
 
 public class AccountNote {
     private Long accountId;
     private Long employeeId;
     private String note;
-    private ArrayList<String> tags;
+    private List<String> tags;
     private LocalDateTime timestamp;
 
     public AccountNote() {}
 
     public AccountNote(Long accountId, Long employeeId,
-                       String note, ArrayList<String> tags,
+                       String note, List<String> tags,
                        LocalDateTime timestamp) {
         this.accountId = accountId;
         this.employeeId = employeeId;
@@ -32,8 +32,8 @@ public class AccountNote {
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
 
-    public ArrayList<String> getTags() { return tags; }
-    public void setTags(ArrayList<String> tags) { this.tags = tags; }
+    public List<String> getTags() { return tags; }
+    public void setTags(List<String> tags) { this.tags = tags; }
 
     public LocalDateTime getTimestamp() { return timestamp; }
     public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
