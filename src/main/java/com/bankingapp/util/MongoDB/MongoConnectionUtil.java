@@ -8,22 +8,27 @@ import java.io.IOException;
 import java.util.Properties;
 
 public class MongoConnectionUtil {
-    private static Properties props;
-    private static String url;
+    private static final String PROPS_PATH = "src/main/resources/mongodb.properties";
+
     // Caller owns the returned client and must close it (e.g. try-with-resources).
     public static MongoClient getClient() throws IOException {
-        try (FileInputStream file = new FileInputStream("src/main/resources/mongodb.properties")) {
-            props = new Properties();
-            props.load(file);
-            url = props.getProperty("CONNECTION_URL");
-            if (url == null || url.isBlank()) {
-                throw new IOException("CONNECTION_URL missing from mongodb.properties");
-            }
-            return MongoClients.create(url);
-        }
+        return MongoClients.create(getRequiredProperty("CONNECTION_URL"));
     }
 
-    public static void closeConnection() {
+    /** The database name from DATABASE_NAME in mongodb.properties. */
+    public static String getDatabaseName() throws IOException {
+        return getRequiredProperty("DATABASE_NAME");
+    }
 
+    private static String getRequiredProperty(String key) throws IOException {
+        try (FileInputStream file = new FileInputStream(PROPS_PATH)) {
+            Properties props = new Properties();
+            props.load(file);
+            String value = props.getProperty(key);
+            if (value == null || value.isBlank()) {
+                throw new IOException(key + " missing from mongodb.properties");
+            }
+            return value.trim();
+        }
     }
 }

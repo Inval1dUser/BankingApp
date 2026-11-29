@@ -1,4 +1,5 @@
 import com.bankingapp.util.MongoDB.MongoCollectionHandler;
+import com.bankingapp.util.MongoDB.MongoConnectionUtil;
 import com.mongodb.client.MongoCollection;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
@@ -11,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.*;
 /// read-only: nothing is inserted, changed, or deleted.
 public class MongoCollectionHandlerTest {
 
-    /// Default constructor targets BankingDB.
+    /// Default constructor targets DATABASE_NAME from mongodb.properties.
     @Test
-    void defaultConstructorUsesBankingDB() throws IOException {
+    void defaultConstructorUsesConfiguredDatabase() throws IOException {
         try (MongoCollectionHandler handler = new MongoCollectionHandler()) {
             MongoCollection<Document> notes = handler.getCollection("accountNotes");
-            assertEquals("BankingDB", notes.getNamespace().getDatabaseName());
+            assertEquals(MongoConnectionUtil.getDatabaseName(), notes.getNamespace().getDatabaseName());
             assertEquals("accountNotes", notes.getNamespace().getCollectionName());
         }
     }

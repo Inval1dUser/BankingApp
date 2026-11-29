@@ -1,5 +1,7 @@
-import com.bankingapp.util.ConnectionUtil;
+import com.bankingapp.util.Postgres.ConnectionUtil;
 import org.junit.jupiter.api.Test;
+
+import com.bankingapp.util.Postgres.ConnectionUtil;
 
 import java.sql.Connection;
 
@@ -11,6 +13,7 @@ class PostgresqlTest {
     /// Test for getConnection_prop
     @Test
     void connectDB() {
+
         assertDoesNotThrow(
                 () -> ConnectionUtil.getConnection_prop()
         );

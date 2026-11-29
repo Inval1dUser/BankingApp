@@ -13,16 +13,19 @@ import java.io.IOException;
  * Collections returned by getCollection() stop working once the handler is closed.
  */
 public class MongoCollectionHandler implements AutoCloseable {
-    public static final String DEFAULT_DATABASE = "BankingDB";
-
     private final MongoClient client;
     private final MongoDatabase database;
 
+    /** Uses the database named by DATABASE_NAME in mongodb.properties. */
     public MongoCollectionHandler() throws IOException {
-        this(DEFAULT_DATABASE);
+        this(MongoConnectionUtil.getDatabaseName());
     }
 
     public MongoCollectionHandler(String databaseName) throws IOException {
+        // Validate before opening a connection, so a bad name doesn't leak a client.
+        if (databaseName == null || databaseName.isBlank()) {
+            throw new IllegalArgumentException("databaseName must not be blank");
+        }
         this.client = MongoConnectionUtil.getClient();
         this.database = client.getDatabase(databaseName);
     }
