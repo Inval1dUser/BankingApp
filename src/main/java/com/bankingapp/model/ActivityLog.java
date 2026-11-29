@@ -1,8 +1,10 @@
 package com.bankingapp.model;
 
+import org.bson.Document;
+
 import java.time.LocalDateTime;
 
-public class ActivityLog {
+public class ActivityLog extends Document {
 
     private Long employeeId;
     private Long customerId;

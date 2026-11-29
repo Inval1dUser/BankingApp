@@ -1,10 +1,12 @@
 package com.bankingapp.model;
 
 
+import org.bson.Document;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class AccountNote {
+public class AccountNote extends Document {
     private Long accountId;
     private Long employeeId;
     private String note;
