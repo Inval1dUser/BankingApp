@@ -5,8 +5,9 @@ import com.bankingapp.model.AccountNote;
 import java.io.IOException;
 import java.util.List;
 
-public interface AccountNotesDao {
-    public void AccountNotes() throws IOException;
+public interface AccountNotesDao extends AutoCloseable {
+    @Override
+    void close(); // closes the MongoDB connection
     boolean create(AccountNote note) throws IOException; // creates / adds a new note
     List<AccountNote> getNotesByAccountID(Long accountId); // this might have to be a list of notes
     List<AccountNote> getNotesByTags(Long accountId, String tag);
