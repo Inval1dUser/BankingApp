@@ -22,21 +22,22 @@ import java.util.List;
 
 
 public class AccountNotesDaoImpl implements AccountNotesDao {
-    private static MongoCollectionHandler handler;
-    private static MongoCollection<Document> collection;
+    private final MongoCollectionHandler handler;
+    private final MongoCollection<Document> collection;
 
 
-    @Override
-    public void AccountNotes() throws IOException {
+    public AccountNotesDaoImpl() throws IOException {
         handler = new MongoCollectionHandler("BankingDB");
         collection = handler.getCollection("accountNotes");
     }
 
     @Override
-    public boolean create(AccountNote note) throws IOException {
-        MongoCollectionHandler handler = new MongoCollectionHandler("BankingDB");
-        MongoCollection<Document> collection = handler.getCollection("accountNotes");
+    public void close() {
+        handler.close();
+    }
 
+    @Override
+    public boolean create(AccountNote note) throws IOException {
         Document accountNote = new Document()
                 .append("_id", new ObjectId()) // optional; MongoDB can generate this automatically
                 .append("accountId", note.getAccountId())
@@ -54,8 +55,8 @@ public class AccountNotesDaoImpl implements AccountNotesDao {
     @Override
     public List<AccountNote> getNotesByAccountID(Long accountId) {
         List<AccountNote> notes = new ArrayList<>();
-        for (Document doc : collection.find(Filters.eq("accountId", accountId))) {
-            notes.add(toAccountNote(doc));
+        for (Document document : collection.find(Filters.eq("accountId", accountId))) {
+            notes.add(toAccountNote(document));
         }
 
         return notes;
@@ -74,7 +75,7 @@ public class AccountNotesDaoImpl implements AccountNotesDao {
 
     @Override
     public List<AccountNote> getNotesByTags(Long accountId, String tag) {
-        List<AccountNote> notes = List.of();
+        List<AccountNote> notes = new ArrayList<>();
         for (Document doc : collection.find(Filters.eq("tags", tag))) {
             notes.add(toAccountNote(doc));
         }
@@ -83,7 +84,7 @@ public class AccountNotesDaoImpl implements AccountNotesDao {
     }
 
     public List<AccountNote> getNotesByTags(Long accountId, List<String> tags) {
-        List<AccountNote> notes = List.of();
+        List<AccountNote> notes = new ArrayList<>();
         for (Document doc : collection.find(Filters.eq("tags", tags))) {
             notes.add(toAccountNote(doc));
         }
