@@ -1,3 +1,5 @@
+package com.bankingapp.util.MongoDB;
+
 import com.bankingapp.util.MongoDB.MongoConnectionUtil;
 import com.bankingapp.util.MongoDB.MongoCollectionHandler;
 
@@ -8,6 +10,7 @@ import org.bson.BsonDocument;
 import org.bson.BsonInt64;
 import org.bson.Document;
 import org.bson.conversions.Bson;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -15,13 +18,20 @@ import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Connection tests for {@link MongoConnectionUtil}, plus input validation for
+ * {@link MongoCollectionHandler}. Requires a reachable cluster.
+ */
+@DisplayName("MongoDB connection")
 public class MongoDBTest {
     private static MongoCollectionHandler handler;
     private static MongoCollection collection;
 
-    /** Ping MongoDB database defined in props file
+    /**
+     * Pings the cluster defined in mongodb.properties.
      */
     @Test
+    @DisplayName("Cluster responds to ping")
     void pingMongoDB() throws IOException {
         MongoClient client = MongoConnectionUtil.getClient();
         Bson command = new BsonDocument("ping", new BsonInt64(1));
@@ -31,24 +41,23 @@ public class MongoDBTest {
         );
     }
 
-    /** Test for MongoConnectionUtil.getClient()
-     *
-     * assert that the MongoDB connection handler
-     * does not throw anything when initiated
-     **/
+    /**
+     * {@link MongoConnectionUtil#getClient()} does not throw when creating a client.
+     */
     @Test
+    @DisplayName("Creating a client does not throw")
     void connectMongoDB() {
         assertDoesNotThrow(
                 () -> MongoConnectionUtil.getClient()
         );
     }
 
-    /** Test MongoCollectionHandler for throws IllegalArgumentException
-     *
-     * assert that MongoCollectionHandler throws an IllegalArgumentException
-     * when given an invalid databaseName param
-    **/
+    /**
+     * {@link MongoCollectionHandler} throws {@link IllegalArgumentException}
+     * when given a blank database name.
+     */
     @Test
+    @DisplayName("Blank database name is rejected")
     void throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> {
             handler = new MongoCollectionHandler("");
