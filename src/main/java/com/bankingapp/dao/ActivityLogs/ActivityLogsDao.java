@@ -6,9 +6,11 @@ import org.bson.BsonObjectId;
 
 import java.util.List;
 
-public interface ActivityLogsDao {
-    ActivityLog create(ActivityLog log);
+public interface ActivityLogsDao extends AutoCloseable {
+    @Override
+    void close(); // closes the MongoDB connection
+    boolean create(ActivityLog log);
     List<ActivityLog> getLogsByAccountId(Long accountId); // override with accountId and employeeId options
-    List<ActivityLog> getLogsByActionType(Long actionType);
-    boolean updateLogsById(Long accountId, String log);
+    List<ActivityLog> getLogsByActionType(String actionType);
+    boolean updateLogsById(String logId, String log); // logId is the MongoDB object ID
 }
