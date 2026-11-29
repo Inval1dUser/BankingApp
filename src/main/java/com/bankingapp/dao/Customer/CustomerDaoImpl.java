@@ -12,6 +12,7 @@ import java.time.LocalDate;
 
 public class CustomerDaoImpl implements CustomerDao {
     
+    // US-03, US-20 — load customer / employee lookup
     @Override
     public Customer findById(Long customerId){
         String query = "SELECT * FROM customers WHERE customer_id = ?";
@@ -41,6 +42,7 @@ public class CustomerDaoImpl implements CustomerDao {
         }
         return null;
     }
+    // US-01 — register
     @Override
     public Customer create(Customer customer) {
         String query = """
@@ -62,6 +64,7 @@ public class CustomerDaoImpl implements CustomerDao {
                 }
                 return customer;
     }
+    // US-02 - login
     @Override
     public Customer findByUsername(String username) {
         String query = "SELECT * FROM customers WHERE username = ?";
@@ -89,6 +92,7 @@ public class CustomerDaoImpl implements CustomerDao {
             }
             return null;
     }
+    // US-03, US-04 - update profile / password
     @Override
     public boolean update(Customer customer) {
         String query = """

@@ -3,6 +3,7 @@ package com.bankingapp;
 import com.bankingapp.model.Customer;
 import com.bankingapp.model.Employee;
 import com.bankingapp.model.Account;
+import com.bankingapp.model.Transaction;
 import com.bankingapp.util.Postgres.ConnectionUtil;
 import com.bankingapp.util.MongoDB.MongoConnectionUtil;
 import com.mongodb.MongoException;
@@ -15,7 +16,8 @@ import com.bankingapp.dao.Employee.EmployeeDao;
 import com.bankingapp.dao.Employee.EmployeeDaoImpl;
 import com.bankingapp.dao.Account.AccountDao;
 import com.bankingapp.dao.Account.AccountDaoImpl;
-
+import com.bankingapp.dao.Transaction.TransactionDao;
+import com.bankingapp.dao.Transaction.TransactionDaoImpl;
 
 import java.io.IOException;
 import java.sql.Connection;
@@ -26,14 +28,16 @@ import java.util.List;
 import java.math.BigDecimal;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class Main {
     public static void main(String[] args) {
 
         //testCustomerDao();
-        testEmployeeDao();
-        testAccountDao();
-        
+        //testEmployeeDao();
+        //testAccountDao();
+        testTransactionDao();
+
         try (Connection conn = ConnectionUtil.getConnection_prop()) {
             System.out.println("Connected to PostgresSQL");
         } catch (SQLException e) {
@@ -115,6 +119,52 @@ public class Main {
         System.out.println(list.size());
 
         boolean ok = accountDao.updateBalance(1000000001L, new BigDecimal("1600.00"));
-        System.out.println(ok); 
+        System.out.println(ok);
+    }
+
+    private static void testTransactionDao() {
+        TransactionDao txDao = new TransactionDaoImpl();
+
+        Transaction t = txDao.findById(1L);
+        if (t == null) {
+            System.out.println("tx not found - did you run sample_data.sql?");
+        } else {
+            System.out.println(t.getTransactionType()); // expect: DEPOSIT
+            System.out.println(t.getAmount());          // expect: 500.00
+        }
+
+        List<Transaction> history = txDao.findByAccountNum(1000000001L);
+        System.out.println(history.size());
+
+        List<Transaction> deposits = txDao.findByAccountNumAndType(1000000001L, "DEPOSIT");
+        System.out.println(deposits.size());
+
+        List<Transaction> ranged = txDao.findByAccountNumAndDateRange(
+            1000000001L,
+            LocalDateTime.of(2020, 1, 1, 0, 0),
+            LocalDateTime.of(2030, 12, 31, 23, 59)
+        );
+        System.out.println(ranged.size());
+
+        Transaction tr = new Transaction(
+            null,
+            null,
+            "DEPOSIT",
+            new BigDecimal("50.00"),
+            new BigDecimal("1650.00"),
+            1000000001L,
+            "021000021",
+            null,
+            null,
+            null
+        );
+        Transaction saved = txDao.create(tr);
+        if (saved != null) {
+            System.out.println("create ok");
+            List<Transaction> after = txDao.findByAccountNum(1000000001L);
+            System.out.println(after.size()); // one more than before
+        } else {
+            System.out.println("create failed");
+        }
     }
 }

@@ -14,6 +14,7 @@ import java.util.ArrayList;
 
 public class AccountDaoImpl implements AccountDao{
     
+    // US-05, US-06 — open checking / savings
     @Override
     public Account create(Account account) {
         String query = """
@@ -38,6 +39,7 @@ public class AccountDaoImpl implements AccountDao{
         }
     }
 
+    // US-08, US-10–15, US-20, US-22, US-24–26 — balance / txns / employee ops
     @Override
     public Account findByAccountNum(Long accountNum) {
         String query = "SELECT * FROM accounts WHERE account_num = ?";
@@ -67,6 +69,7 @@ public class AccountDaoImpl implements AccountDao{
         return null;
     }
 
+    // US-07, US-20 — view my / customer accounts
     @Override
     public List<Account> findByCustomerId(Long customerId) {
         String query = "SELECT * FROM accounts WHERE customer_id = ?";
@@ -93,9 +96,10 @@ public class AccountDaoImpl implements AccountDao{
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return accounts;  // empty list if none
+        return accounts;
     }
 
+    // US-10–15, US-22 — deposit / withdraw / transfer / wire
     @Override
     public boolean updateBalance(Long accountNum, BigDecimal newBalance) {
         String query = "UPDATE accounts SET balance = ? WHERE account_num = ?";
@@ -113,6 +117,7 @@ public class AccountDaoImpl implements AccountDao{
         }
     }
 
+    // US-09, US-24, US-25 — close / freeze / unfreeze
     @Override
     public boolean updateStatus(Long accountNum, String status) {
         String query = "UPDATE accounts SET status = ? WHERE account_num = ?";

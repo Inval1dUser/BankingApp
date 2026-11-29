@@ -13,6 +13,7 @@ import java.time.LocalDate;
 
 public class EmployeeDaoImpl implements EmployeeDao {
     
+    // US-22, US-40 - wire / activity log author lookup
     @Override 
     public Employee findById(Long employeeId) {
         String query = "SELECT * FROM employees WHERE employee_id = ?";
@@ -42,6 +43,7 @@ public class EmployeeDaoImpl implements EmployeeDao {
             return null;
     }
 
+    // US-19 - employee login
     @Override
     public Employee findByUsername(String username) {
         String query = "SELECT * FROM employees WHERE username = ?";
@@ -72,8 +74,26 @@ public class EmployeeDaoImpl implements EmployeeDao {
     }
 
 
+    // create employee accounts
     @Override
     public Employee create(Employee employee) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        String query = """
+            INSERT INTO employees
+              (first_name, last_name, date_of_birth, username, password_hash)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+        try (Connection conn = ConnectionUtil.getConnection_prop();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+            ps.setString(1, employee.getFirstName());
+            ps.setString(2, employee.getLastName());
+            ps.setObject(3, employee.getDateOfBirth());
+            ps.setString(4, employee.getUsername());
+            ps.setString(5, employee.getPasswordHash());
+
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return employee;
     }
 }
