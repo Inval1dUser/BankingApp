@@ -2,6 +2,7 @@ package com.bankingapp;
 
 import com.bankingapp.model.Customer;
 import com.bankingapp.model.Employee;
+import com.bankingapp.model.Account;
 import com.bankingapp.util.Postgres.ConnectionUtil;
 import com.bankingapp.util.MongoDB.MongoConnectionUtil;
 import com.mongodb.MongoException;
@@ -12,11 +13,17 @@ import com.bankingapp.dao.Customer.CustomerDao;
 import com.bankingapp.dao.Customer.CustomerDaoImpl;
 import com.bankingapp.dao.Employee.EmployeeDao;
 import com.bankingapp.dao.Employee.EmployeeDaoImpl;
+import com.bankingapp.dao.Account.AccountDao;
+import com.bankingapp.dao.Account.AccountDaoImpl;
 
 
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
+
+import java.util.List;
+
+import java.math.BigDecimal;
 
 import java.time.LocalDate;
 
@@ -25,6 +32,7 @@ public class Main {
 
         //testCustomerDao();
         testEmployeeDao();
+        testAccountDao();
         
         try (Connection conn = ConnectionUtil.getConnection_prop()) {
             System.out.println("Connected to PostgresSQL");
@@ -62,7 +70,7 @@ public class Main {
                 //testing customer creation
                 //ssn needs to be different everytime if you want to create new customer
                 //username needs to be diff too
-                
+
                 Customer neu = new Customer(
                     null, "Smith", "Dana",
                     LocalDate.of(1999, 1, 1),
@@ -95,5 +103,18 @@ public class Main {
         } else{
             System.out.println("missing");
         }
+    }
+    
+    private static void testAccountDao(){
+        AccountDao accountDao = new AccountDaoImpl();
+
+        Account a = accountDao.findByAccountNum(1000000001L);
+        System.out.println(a.getBalance());
+
+        List<Account> list = accountDao.findByCustomerId(1L);
+        System.out.println(list.size());
+
+        boolean ok = accountDao.updateBalance(1000000001L, new BigDecimal("1600.00"));
+        System.out.println(ok); 
     }
 }
