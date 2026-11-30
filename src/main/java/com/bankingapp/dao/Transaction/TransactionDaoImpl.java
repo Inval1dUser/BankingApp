@@ -2,7 +2,9 @@ package com.bankingapp.dao.Transaction;
 
 import com.bankingapp.model.Transaction;
 import com.bankingapp.util.Postgres.ConnectionUtil;
+import org.bson.types.ObjectId;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -55,10 +57,22 @@ public class TransactionDaoImpl implements TransactionDao {
         return transaction;
     }
 
+    private void checkNullness(Long id_) throws NullPointerException {
+        if (id_ == null) {
+            throw new NullPointerException();
+        }
+    }
+
     // US-29 - link note to a transaction
     @Override
     public Transaction findById(Long transactionId) {
         String query = "SELECT * FROM transactions WHERE transaction_id = ?";
+
+        try {
+            checkNullness(transactionId);
+        } catch (NullPointerException e) {
+            e.printStackTrace();
+        }
 
         try (Connection conn = ConnectionUtil.getConnection_prop();
              PreparedStatement ps = conn.prepareStatement(query)) {
