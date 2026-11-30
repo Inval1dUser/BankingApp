@@ -8,18 +8,41 @@ public class InputHelper {
     private final Scanner sc = new Scanner(System.in);
 
     public String readLine(String prompt) {
-        return null;
+        System.out.println(prompt);
+        return sc.nextLine().trim();
     }
 
     public Long readLong(String prompt) {
-        return null;
+        while (true){
+            String line = readLine(prompt);
+            try{
+                return Long.parseLong(line);
+            } catch (NumberFormatException e){
+                return null;
+            }
+        }
     }
 
     public BigDecimal readAmount(String prompt) {
-        return null;
+        while(true){
+            String line = readLine(prompt);
+            try{
+                return new BigDecimal(line);
+            } catch (NumberFormatException e){
+                return null;
+            }
+        }
+
     }
 
     public LocalDate readDate(String prompt) {
-        return null;
+        while(true){
+            String line = readLine(prompt);
+            try{
+                return LocalDate.parse(line);
+            } catch(Exception e){
+                return null;
+            }
+        }
     }
 }

@@ -29,10 +29,6 @@ import java.time.LocalDate;
 public class Main {
     public static void main(String[] args) {
 
-        //testCustomerDao();
-        //testEmployeeDao();
-        //testAccountDao();
-
         try (Connection conn = ConnectionUtil.getConnection_prop()) {
             System.out.println("Connected to PostgresSQL");
         } catch (SQLException e) {
@@ -47,54 +43,6 @@ public class Main {
             System.out.println("MongoDB connection failed: " + e.getMessage());
         }
     }
-/*     private static void testCustomerDao(){
-                // Testing findById
-                CustomerDao dao = new CustomerDaoImpl();
-                Customer c = dao.findById(1L);
-                if (c == null) {
-                    System.out.println("Not found — did you run sample_data.sql?");
-                } else {
-                    System.out.println(c.getUsername());   // expect: alice
-                    System.out.println(c.getFirstName());  // expect: Alice
-                }
-                
-                //testing findbyusername
-                Customer u = dao.findByUsername("alice");
-                if(u != null){
-                    System.out.println(u.getCustomerId());
-                } else{
-                    System.out.println("missing");
-                }
-        
-                //testing customer creation
-                //ssn needs to be different everytime if you want to create new customer
-                //username needs to be diff too
-
-                Customer neu = new Customer(
-                    null, "Smith", "Dana",
-                    LocalDate.of(1999, 1, 1),
-                    "dana23", "hash_dana", "809-88-7777",
-                    null
-                );
-                Customer saved = dao.create(neu);
-                Customer check = dao.findByUsername("dana");
-                if(saved != null){
-                    System.out.println(check.getCustomerId());
-                } else{
-                    System.out.println("create failed");
-                }
-        
-                //testing update
-                c.setFirstName("Alicia");
-                boolean ok = dao.update(c);
-                System.out.println(ok);
-        
-                Customer again = dao.findById(c.getCustomerId());
-                System.out.println(again.getFirstName());
-        
-    }
- */
-
     
     private static void testAccountDao(){
         AccountDao accountDao = new AccountDaoImpl();
