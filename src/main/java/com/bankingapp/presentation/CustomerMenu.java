@@ -2,10 +2,14 @@ package com.bankingapp.presentation;
 
 import com.bankingapp.model.Account;
 import com.bankingapp.model.Customer;
+import com.bankingapp.model.Transaction;
+
 import com.bankingapp.service.AccountService;
 import com.bankingapp.service.TransactionService;
 
 import java.util.List;
+import java.math.BigDecimal;
+
 
 public class CustomerMenu {
     private final Customer customer;
@@ -64,6 +68,17 @@ public class CustomerMenu {
     }
 
     private void deposit() {
+        Account account = pickAccount();
+        if(account == null){
+            return;
+        }
+        BigDecimal amount = input.readAmount(("Amount to deposit: "));
+        Transaction t = transactionService.deposit(account.getAccountNum(), amount);
+        if(t==null){
+            System.out.println("Deposit failed. The amount must be greater than 0 and the account must be active.");
+        } else{
+            System.out.println("Deposit successful. New Balance: $" + t.getResultingBalance());
+        }
     }
 
     private void withdraw() {
@@ -76,5 +91,25 @@ public class CustomerMenu {
     }
 
     private void closeAccount() {
+    }
+
+    private Account pickAccount(){
+        List<Account> accounts = accountService.getAllCustomerAccounts(customer.getCustomerId());
+        if(accounts.isEmpty()){
+            System.out.println("You don't have any accounts.");
+            return null;
+        }
+        System.out.println("Select an account:");
+        for (int i = 0; i < accounts.size(); i++){
+            Account a =accounts.get(i);
+            System.out.printf("%d. %d  %s  $%,.2f%n",
+            i + 1, a.getAccountNum(), a.getAccountType(), a.getBalance());
+        }
+        Long choice = input.readLong("> ");
+        if(choice == null || choice < 1 || choice > accounts.size()){
+            System.out.println("Invalid choice.");
+            return null;
+        }
+        return accounts.get(choice.intValue()-1);
     }
 }
