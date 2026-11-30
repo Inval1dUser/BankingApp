@@ -1,5 +1,6 @@
 package com.bankingapp;
 
+import com.bankingapp.exception.TransactionNotFoundException;
 import com.bankingapp.model.Customer;
 import com.bankingapp.model.Employee;
 import com.bankingapp.model.Account;
@@ -125,12 +126,15 @@ public class Main {
     private static void testTransactionDao() {
         TransactionDao txDao = new TransactionDaoImpl();
 
-        Transaction t = txDao.findById(1L);
-        if (t == null) {
-            System.out.println("tx not found - did you run sample_data.sql?");
-        } else {
+        try {
+            Transaction t = txDao.findById(1L);
+            if (t == null) {
+                throw new TransactionNotFoundException();
+            }
             System.out.println(t.getTransactionType()); // expect: DEPOSIT
-            System.out.println(t.getAmount());          // expect: 500.00
+            System.out.println(t.getAmount());          // expect: 500.0
+        } catch (TransactionNotFoundException e) {
+            System.out.println(e.getMessage());
         }
 
         List<Transaction> history = txDao.findByAccountNum(1000000001L);
