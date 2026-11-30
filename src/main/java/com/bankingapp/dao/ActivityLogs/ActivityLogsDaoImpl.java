@@ -34,7 +34,7 @@ public class ActivityLogsDaoImpl implements ActivityLogsDao {
     }
 
     @Override
-    public boolean create(ActivityLog log) {
+    public Document create(ActivityLog log) throws IOException {
         Document activityLog = new Document()
                 .append("_id", new ObjectId())
                 .append("employeeId", log.getEmployeeId())
@@ -44,7 +44,7 @@ public class ActivityLogsDaoImpl implements ActivityLogsDao {
                         log.getTimestamp() : Date.from(Instant.now()))
                 .append("details", log.getDetails());
         InsertOneResult result = collection.insertOne(activityLog);
-        return result.wasAcknowledged();
+        return result.wasAcknowledged() ? activityLog : null;
     }
 
     @Override
