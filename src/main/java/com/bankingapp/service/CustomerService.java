@@ -16,14 +16,30 @@ public class CustomerService {
     // US-01 - register a new customer
     public Customer register(String username, String password, 
                              String firstName, String lastName, 
-                             LocalDate dateOfBirth, String ssn) throws SQLException {
-            if(username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty() ||
-                firstName == null || firstName.trim().isEmpty() || lastName == null || lastName.trim().isEmpty()){
-                    return null;
-                }
-            if(customerDao.findByUsername(username.trim())!= null){
+                                    LocalDate dateOfBirth, String ssn) throws SQLException {
+            if (username == null || username.trim().isEmpty()) {
+                throw new IllegalArgumentException("Username is required.");
+            }
+            if (password == null || password.trim().isEmpty()) {
+                throw new IllegalArgumentException("Password is required.");
+            }
+            if (firstName == null || firstName.trim().isEmpty() || lastName == null || lastName.trim().isEmpty()) {
+                throw new IllegalArgumentException("First and last name are required.");
+            }
+            if (customerDao.findByUsername(username.trim()) != null) {
+                throw new IllegalArgumentException("Username '" + username.trim() + "' is already taken.");
+            }
+            String digits;
+            if (ssn == null) {
+                digits = "";
+            } else {
+                digits = ssn.replace("-", "").trim();
+            }
+            if (!digits.matches("\\d{9}")) {
                 return null;
             }
+            ssn = digits.substring(0, 3) + "-" + digits.substring(3, 5) + "-" + digits.substring(5);
+
             Customer customer = new Customer(
                 null,
                 lastName.trim(),
@@ -35,7 +51,11 @@ public class CustomerService {
                 LocalDate.now()
             );
 
-            return customerDao.create(customer);
+            Customer saved = customerDao.create(customer);
+            if (saved == null) {
+                throw new IllegalArgumentException("That SSN is already registered.");
+            }
+            return saved;
         }
 
     // US-02 - login

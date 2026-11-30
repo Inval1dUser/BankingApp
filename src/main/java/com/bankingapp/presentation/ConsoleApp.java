@@ -10,6 +10,8 @@ import com.bankingapp.service.EmployeeService;
 import com.bankingapp.service.TransactionService;
 import com.bankingapp.model.Customer;
 
+import java.sql.SQLException;
+import java.time.LocalDate;
 public class ConsoleApp {
     private final InputHelper input;
     private final Printer printer;
@@ -78,7 +80,24 @@ public class ConsoleApp {
     }
 
     private void register() {
-        
+        String username = input.readLine("Username: ");
+        String password = input.readLine("Password: ");
+        String firstName = input.readLine("First Name: ");
+        String lastName = input.readLine("Last Name: ");
+        LocalDate dob = input.readDate("Date of birth (YYYY-MM-DD): ");
+        if(dob == null){
+            System.out.println("Invalid date. Please use YYYY-MM-DD.");
+            return;
+        }
+        String ssn = input.readLine("SSN: ");
+        try {
+            Customer customer = customerService.register(username, password, firstName, lastName, dob, ssn);
+            System.out.println("Registration successful! You can now log in as " + customer.getUsername() + ".");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Registration failed: " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Registration failed: database error.");
+        }
     }
 
     private void employeeLogin() {
