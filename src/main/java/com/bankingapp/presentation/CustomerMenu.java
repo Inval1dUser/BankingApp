@@ -128,6 +128,15 @@ public class CustomerMenu {
     }
 
     private void closeAccount() {
+        Account account = pickAccount();
+        if(account == null){
+            return;
+        }
+        if(accountService.closeAccount(account.getAccountNum())){
+            System.out.println("Account " + account.getAccountNum() + " closed.");
+        } else{
+            System.out.println("Could not close the account. The balance must be $0.00 and the account can't already be closed.");
+        }
     }
 
     private Account pickAccount(){
