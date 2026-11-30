@@ -8,7 +8,7 @@ public class InputHelper {
     private final Scanner sc = new Scanner(System.in);
 
     public String readLine(String prompt) {
-        System.out.println(prompt);
+        System.out.print(prompt);
         return sc.nextLine().trim();
     }
 

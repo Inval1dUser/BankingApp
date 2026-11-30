@@ -8,6 +8,7 @@ import com.bankingapp.service.AccountService;
 import com.bankingapp.service.CustomerService;
 import com.bankingapp.service.EmployeeService;
 import com.bankingapp.service.TransactionService;
+import com.bankingapp.model.Customer;
 
 public class ConsoleApp {
     private final InputHelper input;
@@ -44,14 +45,36 @@ public class ConsoleApp {
     }
 
     public void run() {
-        System.out.println("===== Welcome to the Bank =====");
-        System.out.println("1. Customer login");
-        System.out.println("2. Register");
-        System.out.println("3. Employee login");
-        System.out.println("0. Exit");
+        while(true){
+            System.out.println("===== Welcome to the Bank =====");
+            System.out.println("1. Customer login");
+            System.out.println("2. Register");
+            System.out.println("3. Employee login");
+            System.out.println("0. Exit");
+
+            String choice = input.readLine("> ");
+            switch(choice){
+                case "1" -> customerLogin();
+                case "2" -> register();
+                case "3" -> employeeLogin();
+                case "0" -> {
+                    System.out.println("Goodbye!");
+                    return;
+                }
+                default -> System.out.println("Invalid Choice.");
+            }
+        }
     }
 
     private void customerLogin() {
+        String username = input.readLine("Username: ");
+        String password = input.readLine("Password: ");
+        Customer customer = customerService.login(username, password);
+        if(customer == null){
+            System.out.println("Invalid username or password.");
+            return;
+        }
+        new CustomerMenu(customer, input, printer, accountService, transactionService).show();
     }
 
     private void register() {

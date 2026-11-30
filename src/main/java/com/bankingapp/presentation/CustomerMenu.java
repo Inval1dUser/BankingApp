@@ -21,16 +21,35 @@ public class CustomerMenu {
     }
 
     public void show() {
-        System.out.println("===== Customer Menu =====");
-        System.out.println("1. View my accounts");
-        System.out.println("2. Open a checking account");
-        System.out.println("3. Open a savings account");
-        System.out.println("4. Deposit");
-        System.out.println("5. Withdraw");
-        System.out.println("6. Transfer");
-        System.out.println("7. Transaction history");
-        System.out.println("8. Close an account");
-        System.out.println("0. Logout");
+        while(true){
+            System.out.println("===== Customer Menu =====");
+            System.out.println("1. View my accounts");
+            System.out.println("2. Open a checking account");
+            System.out.println("3. Open a savings account");
+            System.out.println("4. Deposit");
+            System.out.println("5. Withdraw");
+            System.out.println("6. Transfer");
+            System.out.println("7. Transaction history");
+            System.out.println("8. Close an account");
+            System.out.println("0. Logout");
+            String choice = input.readLine("> ");
+            switch(choice){
+                case "1" -> viewAccounts();
+                case "2" -> openAccount("CHECKING");
+                case "3" -> openAccount("SAVINGS");
+                case "4" -> deposit();
+                case "5" -> withdraw();
+                case "6" -> transfer();
+                case "7" -> viewHistory();
+                case "8" -> closeAccount();
+                case "0" -> {
+                    System.out.println("Logged out.");
+                    return;
+                }
+                default -> System.out.println("Invalid choice.");
+            }
+        }
+
     }
 
     private void viewAccounts() {
