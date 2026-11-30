@@ -101,7 +101,7 @@ public class AccountDaoImpl implements AccountDao{
 
     // US-10–15, US-22 — deposit / withdraw / transfer / wire
     @Override
-    public boolean updateBalance(Long accountNum, BigDecimal newBalance) {
+    public boolean updateBalance(Long accountNum, BigDecimal newBalance) throws NullPointerException {
         String query = "UPDATE accounts SET balance = ? WHERE account_num = ?";
     
         try (Connection conn = ConnectionUtil.getConnection_prop();
@@ -119,7 +119,11 @@ public class AccountDaoImpl implements AccountDao{
 
     // US-09, US-24, US-25 — close / freeze / unfreeze
     @Override
-    public boolean updateStatus(Long accountNum, String status) {
+    public boolean updateStatus(Long accountNum, String status) throws NullPointerException {
+        if (accountNum.equals(null) || status.equals(null)) {
+            throw new NullPointerException("arguments must not be Null");
+        }
+
         String query = "UPDATE accounts SET status = ? WHERE account_num = ?";
     
         try (Connection conn = ConnectionUtil.getConnection_prop();
