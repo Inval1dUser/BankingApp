@@ -4,7 +4,9 @@ import com.bankingapp.model.Transaction;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,7 +20,18 @@ class TransactionDaoImplTest {
     @Test
     void findById() {
         Transaction t = txDao.findById(1L);
-        assertEquals("DEPOSIT", t.getTransactionType());
-        assertEquals(0, new BigDecimal("500").compareTo(t.getAmount()));
+        assertAll(
+                () -> assertEquals("DEPOSIT", t.getTransactionType()),
+                () -> assertEquals(0, new BigDecimal("500").compareTo(t.getAmount()))
+        );
     }
+
+    @Test
+    void findByNullId() {
+        assertThrows(NullPointerException.class, () -> txDao.findById(null));
+    }
+
+
+
+
 }
