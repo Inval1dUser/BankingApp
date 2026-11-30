@@ -74,7 +74,6 @@ class AccountDaoTest {
                     () -> assertEquals(e1.getAccountNum(), e2.getAccountNum()),
                     () -> assertEquals(e1.getCustomerId(), e2.getCustomerId())
             );
-
         } finally {
             //safely remove even if assertion fails
             deleteFromAccountsSince(e1.getCustomerId(), before);
