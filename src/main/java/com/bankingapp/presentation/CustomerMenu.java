@@ -29,6 +29,12 @@ public class CustomerMenu {
 
     public void show() {
         while(true){
+            try{
+                System.out.println("Loading...");
+                Thread.sleep(1000);
+            } catch (InterruptedException e){
+                Thread.currentThread().interrupt();
+            }
             System.out.println("===== Customer Menu =====");
             System.out.println("1. View my accounts");
             System.out.println("2. Open a checking account");
@@ -82,6 +88,17 @@ public class CustomerMenu {
     }
 
     private void withdraw() {
+        Account account = pickAccount();
+        if(account == null){
+            return;
+        }
+        BigDecimal amount = input.readAmount("Amount to withdraw: ");
+        Transaction t = transactionService.withdraw(account.getAccountNum(), amount);
+        if(t == null){
+            System.out.println("Withdraw failed. Check the amount, your balance, and that the account is active.");
+        } else{
+            System.out.println("Withdrawal successful. New Balance: $" + t.getResultingBalance());
+        }
     }
 
     private void transfer() {
