@@ -102,9 +102,29 @@ public class CustomerMenu {
     }
 
     private void transfer() {
+        System.out.println("Transfer FROM:");
+        Account from = pickAccount();
+        if (from == null){
+            return;
+        }
+        Long toAccountNum = input.readLong("Transfer TO (account number): ");
+        BigDecimal amount = input.readAmount("Amount to transfer: ");
+        boolean isOk = transactionService.transfer(from.getAccountNum(), toAccountNum, amount);
+        if(isOk){
+            Account updated = accountService.getAccount(from.getAccountNum());
+            System.out.println("Transfer successful. New balance: $" + updated.getBalance());
+        } else{
+            System.out.println("Transfer failed. Check the account number, amount, and your balance.");
+        }
     }
 
     private void viewHistory() {
+        Account account = pickAccount();
+        if(account == null){
+            return;
+        }
+        List <Transaction> history = transactionService.getHistory(account.getAccountNum());
+        printer.printTransactions(history);
     }
 
     private void closeAccount() {

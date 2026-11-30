@@ -5,7 +5,6 @@ import com.bankingapp.model.Transaction;
 
 import java.util.List;
 
-
 public class Printer {
 
     // Prints accounts as a table: account number, type (CHECKING/SAVINGS),
@@ -29,9 +28,24 @@ public class Printer {
     // TRANSFER_IN, TRANSFER_OUT, WIRE), amount, resulting balance, and the
     // other account involved (plus the employee ID for wires).
     public void printTransactions(List<Transaction> transactions) {
-        if(transactions == null || transactions.isEmpty()){
+        if (transactions == null || transactions.isEmpty()) {
             System.out.println("No transactions found.");
             return;
+        }
+        System.out.printf("%-6s| %-17s| %-13s| %12s| %14s| %-14s%n",
+                "ID", "Date", "Type", "Amount", "Balance After", "Other Account");
+        System.out.println("-------------------------------------------------------------------------------------");
+        for (Transaction t : transactions) {
+            String amount = String.format("$%,.2f", t.getAmount());
+            String balance = String.format("$%,.2f", t.getResultingBalance());
+            String other = switch (t.getTransactionType()) {
+                case "TRANSFER_OUT", "WIRE" -> "To " + t.getReceiverAccountNum();
+                case "TRANSFER_IN" -> "From " + t.getSenderAccountNum();
+                default -> "-";
+            };
+            System.out.printf("%-6d| %-17s| %-13s| %12s| %14s| %-14s%n",
+                    t.getTransactionId(), t.getTransactionDate().toLocalDate(),
+                    t.getTransactionType(), amount, balance, other);
         }
 
     }
