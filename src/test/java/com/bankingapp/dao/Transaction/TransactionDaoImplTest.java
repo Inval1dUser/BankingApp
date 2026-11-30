@@ -44,7 +44,9 @@ class TransactionDaoImplTest {
     @DisplayName("existing id #1 is found")
     void findById() {
         Transaction t = txDao.findById(1L);
+        assertNotNull(t);
         assertAll(
+                () -> assertEquals(0, new BigDecimal("1500").compareTo(t.getResultingBalance())),
                 () -> assertEquals("DEPOSIT", t.getTransactionType()),
                 () -> assertEquals(0, new BigDecimal("500").compareTo(t.getAmount()))
         );
