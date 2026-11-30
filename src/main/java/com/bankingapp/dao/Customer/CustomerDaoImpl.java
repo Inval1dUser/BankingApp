@@ -13,7 +13,7 @@ public class CustomerDaoImpl implements CustomerDao {
     
     // US-03, US-20 — load customer / employee lookup
     @Override
-    public Customer findById(Long customerId){
+    public Customer findById(Long customerId) {
         String query = "SELECT * FROM customers WHERE customer_id = ?";
 
         try(Connection conn = ConnectionUtil.getConnection_prop();
@@ -43,9 +43,10 @@ public class CustomerDaoImpl implements CustomerDao {
     }
     // US-01 — register
     @Override
-    public Customer create(Customer customer) {
+    public Customer create(Customer customer) throws SQLException {
         String query = """
-                INSERT INTO customers(first_name, last_name, date_of_birth, username, password_hash, ssn) VALUES(?,?,?,?,?,?);
+                INSERT INTO customers(first_name, last_name, date_of_birth, username, password_hash, ssn) VALUES(?,?,?,?,?,?)
+                RETURNING customer_id, account_creation_date
                 """;
             try(Connection conn = ConnectionUtil.getConnection_prop();
                 PreparedStatement ps = conn.prepareStatement(query)){
@@ -56,7 +57,12 @@ public class CustomerDaoImpl implements CustomerDao {
                     ps.setString(5, customer.getPasswordHash());
                     ps.setString(6, customer.getSsn());
 
-                    ps.executeUpdate();
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            customer.setCustomerId(rs.getLong("customer_id"));
+                            customer.setAccountCreationDate(rs.getObject("account_creation_date", LocalDate.class));
+                        }
+                    }
 
                 } catch(SQLException e){
                     return null;
