@@ -92,7 +92,7 @@ public class EmployeeDaoImpl implements EmployeeDao {
 
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            return null;
         }
         return employee;
     }

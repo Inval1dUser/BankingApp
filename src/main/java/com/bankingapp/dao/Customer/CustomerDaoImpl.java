@@ -59,7 +59,7 @@ public class CustomerDaoImpl implements CustomerDao {
                     ps.executeUpdate();
 
                 } catch(SQLException e){
-                    e.printStackTrace();
+                    return null;
                 }
                 return customer;
     }

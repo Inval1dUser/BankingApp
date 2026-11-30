@@ -52,7 +52,7 @@ public class TransactionDaoImpl implements TransactionDao {
 
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            return null;
         }
         return transaction;
     }
@@ -107,8 +107,8 @@ public class TransactionDaoImpl implements TransactionDao {
     public List<Transaction> findByAccountNum(Long accountNum) {
         String query = """
             SELECT * FROM transactions
-             WHERE sender_account_num = ?
-                OR receiver_account_num = ?
+             WHERE (transaction_type IN ('DEPOSIT', 'WITHDRAWAL', 'TRANSFER_OUT', 'WIRE') AND sender_account_num = ?)
+                OR (transaction_type = 'TRANSFER_IN' AND receiver_account_num = ?)
              ORDER BY transaction_date DESC
             """;
         List<Transaction> list = new ArrayList<>();
@@ -146,7 +146,8 @@ public class TransactionDaoImpl implements TransactionDao {
     public List<Transaction> findByAccountNumAndType(Long accountNum, String type) {
         String query = """
             SELECT * FROM transactions
-             WHERE (sender_account_num = ? OR receiver_account_num = ?)
+             WHERE ((transaction_type IN ('DEPOSIT', 'WITHDRAWAL', 'TRANSFER_OUT', 'WIRE') AND sender_account_num = ?)
+                 OR (transaction_type = 'TRANSFER_IN' AND receiver_account_num = ?))
                AND transaction_type = ?
              ORDER BY transaction_date DESC
             """;
@@ -188,7 +189,8 @@ public class TransactionDaoImpl implements TransactionDao {
 
         String query = """
             SELECT * FROM transactions
-             WHERE (sender_account_num = ? OR receiver_account_num = ?)
+             WHERE ((transaction_type IN ('DEPOSIT', 'WITHDRAWAL', 'TRANSFER_OUT', 'WIRE') AND sender_account_num = ?)
+                 OR (transaction_type = 'TRANSFER_IN' AND receiver_account_num = ?))
                AND transaction_date >= ?
                AND transaction_date <= ?
              ORDER BY transaction_date DESC
