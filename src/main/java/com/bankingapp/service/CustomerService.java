@@ -3,6 +3,7 @@ package com.bankingapp.service;
 import com.bankingapp.dao.Customer.CustomerDao;
 import com.bankingapp.model.Customer;
 
+import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class CustomerService {
@@ -15,7 +16,7 @@ public class CustomerService {
     // US-01 - register a new customer
     public Customer register(String username, String password, 
                              String firstName, String lastName, 
-                             LocalDate dateOfBirth, String ssn){
+                             LocalDate dateOfBirth, String ssn) throws SQLException {
             if(username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty() ||
                 firstName == null || firstName.trim().isEmpty() || lastName == null || lastName.trim().isEmpty()){
                     return null;
