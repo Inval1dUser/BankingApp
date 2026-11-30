@@ -6,6 +6,7 @@ import com.bankingapp.util.MongoDB.MongoCollectionHandler;
 import com.mongodb.client.model.Filters;
 import org.bson.Document;
 import org.bson.types.ObjectId;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 
@@ -156,6 +157,40 @@ class AccountNotesDaoTest {
                     () -> assertEquals(1, newSize - oldSize),
                     () -> assertEquals(List.of(newTag), newTagList)
             );
+        } finally {
+            if (objID != null) {
+                deleteNoteById(objID);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Add tags, skips duplicates and rejects blanks")
+    void addTagTestEdgecases() throws IOException {
+        AccountNote note = getDefaultAccountNote();
+        ObjectId objID = null;
+
+        try (AccountNotesDao notesDao = new AccountNotesDaoImpl()) {
+            Document created = notesDao.create(note);
+            assertNotNull(created);
+            objID = created.getObjectId("_id");
+            String noteId = objID.toHexString();
+
+            assertTrue(notesDao.addTagByNoteId("newTag", noteId));
+            List<String> tagList = notesDao.getTagsByNoteId(noteId);
+            assertTrue(tagList.contains("newTag"));
+
+            // a duplicate still returns true, because the note was matched
+            assertTrue(notesDao.addTagByNoteId("newTag", noteId));
+
+            assertAll(
+                    () -> assertFalse(notesDao.addTagByNoteId("", noteId)),
+                    () -> assertFalse(notesDao.addTagByNoteId("   ", noteId)),
+                    () -> assertFalse(notesDao.addTagByNoteId(null, noteId))
+            );
+
+            // neither the duplicate nor the blanks changed the tags
+            assertEquals(tagList, notesDao.getTagsByNoteId(noteId));
         } finally {
             if (objID != null) {
                 deleteNoteById(objID);
