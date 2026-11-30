@@ -12,11 +12,27 @@ public class Printer {
     // status (ACTIVE/FROZEN/CLOSED), and balance.
     // Should print "No accounts found." if the list is empty.
     public void printAccounts(List<Account> accounts) {
+        if (accounts == null || accounts.isEmpty()){
+            System.out.println("No accounts found.");
+            return;
+        }
+    System.out.printf("%-16s| %-14s| %-10s| %10s%n", "Account Number", "Account Type", "Status", "Balance");
+    System.out.println("-----------------------------------------------------------");
+    for (Account a : accounts) {
+        String balance = String.format("$%,.2f", a.getBalance());
+        System.out.printf("%-16d| %-14s| %-10s| %10s%n",
+                a.getAccountNum(), a.getAccountType(), a.getStatus(), balance);
+    }
     }
 
     // Prints transactions as a table: ID, date, type (DEPOSIT, WITHDRAWAL,
     // TRANSFER_IN, TRANSFER_OUT, WIRE), amount, resulting balance, and the
     // other account involved (plus the employee ID for wires).
     public void printTransactions(List<Transaction> transactions) {
+        if(transactions == null || transactions.isEmpty()){
+            System.out.println("No transactions found.");
+            return;
+        }
+
     }
 }

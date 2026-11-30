@@ -1,8 +1,11 @@
 package com.bankingapp.presentation;
 
+import com.bankingapp.model.Account;
 import com.bankingapp.model.Customer;
 import com.bankingapp.service.AccountService;
 import com.bankingapp.service.TransactionService;
+
+import java.util.List;
 
 public class CustomerMenu {
     private final Customer customer;
@@ -53,6 +56,8 @@ public class CustomerMenu {
     }
 
     private void viewAccounts() {
+        List<Account> accounts = accountService.getAllCustomerAccounts(customer.getCustomerId());
+        printer.printAccounts(accounts);
     }
 
     private void openAccount(String type) {

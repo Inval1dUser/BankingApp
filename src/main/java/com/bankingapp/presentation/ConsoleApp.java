@@ -78,6 +78,7 @@ public class ConsoleApp {
     }
 
     private void register() {
+        
     }
 
     private void employeeLogin() {
