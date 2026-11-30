@@ -13,6 +13,7 @@ import java.sql.Types;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class TransactionDaoImpl implements TransactionDao {
 
@@ -57,19 +58,13 @@ public class TransactionDaoImpl implements TransactionDao {
         return transaction;
     }
 
-    private void checkNullness(Long id_) throws NullPointerException {
-        if (id_ == null) {
-            throw new NullPointerException();
-        }
-    }
-
     // US-29 - link note to a transaction
     @Override
     public Transaction findById(Long transactionId) {
         String query = "SELECT * FROM transactions WHERE transaction_id = ?";
 
         try {
-            checkNullness(transactionId);
+            Objects.requireNonNull(transactionId);
         } catch (NullPointerException e) {
             e.printStackTrace();
         }
