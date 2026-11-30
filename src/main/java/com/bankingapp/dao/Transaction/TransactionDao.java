@@ -9,6 +9,5 @@ public interface TransactionDao {
     Transaction findById(Long transactionId);
     List<Transaction> findByAccountNum(Long accountNum);
     List<Transaction> findByAccountNumAndType(Long accountNum, String type);
-    List<Transaction> findByAccountNumAndDateRange(
-        Long accountNum, LocalDateTime start, LocalDateTime end);
+    List<Transaction> findByAccountNumAndDateRange(Long accountNum, LocalDateTime start, LocalDateTime end);
 }

@@ -27,6 +27,7 @@ public class TransactionDaoImpl implements TransactionDao {
                 receiver_routing, receiver_account_num,
                 initiated_by_employee_id
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING transaction_id, transaction_date
             """;
 
         try (Connection conn = ConnectionUtil.getConnection_prop();
@@ -51,7 +52,12 @@ public class TransactionDaoImpl implements TransactionDao {
                 ps.setNull(8, Types.BIGINT);
             }
 
-            ps.executeUpdate();
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    transaction.setTransactionId(rs.getLong("transaction_id"));
+                    transaction.setTransactionDate(rs.getObject("transaction_date", LocalDateTime.class));
+                }
+            }
         } catch (SQLException e) {
             return null;
         }
