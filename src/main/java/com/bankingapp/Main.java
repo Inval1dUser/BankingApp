@@ -94,15 +94,7 @@ public class Main {
         
     }
  */
-    private static void testEmployeeDao(){
-        EmployeeDao empDao = new EmployeeDaoImpl();
-        Employee e = empDao.findById(1L);
-        if(e!= null){
-            System.out.println(e.getUsername());
-        } else{
-            System.out.println("missing");
-        }
-    }
+
     
     private static void testAccountDao(){
         AccountDao accountDao = new AccountDaoImpl();
