@@ -37,7 +37,7 @@ public class AccountNotesDaoImpl implements AccountNotesDao {
     }
 
     @Override
-    public boolean create(AccountNote note) throws IOException {
+    public Document create(AccountNote note) throws IOException {
         Document accountNote = new Document()
                 .append("_id", new ObjectId()) // optional; MongoDB can generate this automatically
                 .append("accountId", note.getAccountId())
@@ -49,7 +49,7 @@ public class AccountNotesDaoImpl implements AccountNotesDao {
                 ));
 
         InsertOneResult result = collection.insertOne(accountNote);
-        return result.wasAcknowledged();
+        return result.wasAcknowledged() ? accountNote : null;
     }
 
     @Override
