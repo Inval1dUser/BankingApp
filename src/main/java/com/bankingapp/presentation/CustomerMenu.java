@@ -1,0 +1,56 @@
+package com.bankingapp.presentation;
+
+import com.bankingapp.model.Customer;
+import com.bankingapp.service.AccountService;
+import com.bankingapp.service.TransactionService;
+
+public class CustomerMenu {
+    private final Customer customer;
+    private final InputHelper input;
+    private final Printer printer;
+    private final AccountService accountService;
+    private final TransactionService transactionService;
+
+    public CustomerMenu(Customer customer, InputHelper input, Printer printer,
+                        AccountService accountService, TransactionService transactionService) {
+        this.customer = customer;
+        this.input = input;
+        this.printer = printer;
+        this.accountService = accountService;
+        this.transactionService = transactionService;
+    }
+
+    public void show() {
+        System.out.println("===== Customer Menu =====");
+        System.out.println("1. View my accounts");
+        System.out.println("2. Open a checking account");
+        System.out.println("3. Open a savings account");
+        System.out.println("4. Deposit");
+        System.out.println("5. Withdraw");
+        System.out.println("6. Transfer");
+        System.out.println("7. Transaction history");
+        System.out.println("8. Close an account");
+        System.out.println("0. Logout");
+    }
+
+    private void viewAccounts() {
+    }
+
+    private void openAccount(String type) {
+    }
+
+    private void deposit() {
+    }
+
+    private void withdraw() {
+    }
+
+    private void transfer() {
+    }
+
+    private void viewHistory() {
+    }
+
+    private void closeAccount() {
+    }
+}
