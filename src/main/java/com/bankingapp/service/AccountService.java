@@ -38,7 +38,7 @@ public class AccountService {
         return openAccount(customerId, accountNum, "CHECKING");
     }
     public Account openSaving(Long customerId, Long accountNum, String type) {
-        return openAccount(customerId, accountNum, "SAVING");
+        return openAccount(customerId, accountNum, "SAVINGS");
     }
     /* 
         US-07 and US-20 
