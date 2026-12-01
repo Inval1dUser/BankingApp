@@ -64,7 +64,8 @@ class AccountDaoTest {
             //create default account as e2
             e2 = accountDao.create(e1);
             assertNotNull(e2);
-            /** tests to run
+            /** sudo code
+             * tests to run
              * is e2 NotNull
              * is e1.accountNum = e2.accountNum
              * is e1.customerId = e2.customer_id
@@ -94,7 +95,8 @@ class AccountDaoTest {
 
             //tmp = findByAccountNum(e1)
             tmp = accountDao.findByAccountNum(e1.getAccountNum());
-            /** tests
+            /** sudo code
+             * tests
              * is tmp NotNull
              * is e2.accountNum = e1.accountNum
              * is tmp.accountNum = e1.accountNum
@@ -118,7 +120,8 @@ class AccountDaoTest {
 
     @Test
     void findByCustomerId() throws SQLException {
-        /** order
+        /** sudo code
+         * order
          * create default customer
          * insert into db as c1
          *
@@ -175,7 +178,7 @@ class AccountDaoTest {
     void updateBalance() throws SQLException {
         Account account = getDefaultAccount();
 
-        /**
+        /** sudo code
          * create default account
          * get default account balance (bigdecimal bal = getbalance)
          * run boolean isUpdated = update balance (updatebalance, bal + BigDecimal(500))

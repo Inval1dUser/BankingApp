@@ -64,7 +64,7 @@ class CustomerDaoImplTest {
     @Test
     @Order(1)
     void create() throws SQLException {
-        /**
+        /** sudo code
          * create default customer and extra customer 'c1'
          * c1 = dao.create(customer)
          *

@@ -121,7 +121,8 @@ class EmployeeDaoImplTest {
                     () -> assertEquals(retreived.getUsername(), e1.getUsername())
             );
 
-            /** tests to run
+            /** sudo code
+             * tests to run
              *  is e1 notNull - done
              *  is e2 notNull - done
              *  does e2.ID = e1.ID

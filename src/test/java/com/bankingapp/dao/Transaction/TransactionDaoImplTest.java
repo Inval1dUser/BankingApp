@@ -17,9 +17,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests for {@link TransactionDaoImpl}. No test cases yet.
- */
+
 @DisplayName("TransactionDaoImpl")
 class TransactionDaoImplTest {
     TransactionDao txDao = new TransactionDaoImpl();

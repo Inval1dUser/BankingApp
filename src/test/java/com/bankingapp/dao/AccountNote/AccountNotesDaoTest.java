@@ -51,7 +51,8 @@ class AccountNotesDaoTest {
     @Test
     @Order(1)
     void create() throws IOException {
-        /** to do
+        /** sudo code
+         * to do
          * get Notes by an existing account ID
          * get count of them
          * create new account note by that accountID
@@ -85,7 +86,8 @@ class AccountNotesDaoTest {
 
     @Test
     void updateNoteById() throws IOException {
-        /** to do
+        /** sudo code
+         * to do
          * create a new account note by an existing ID
          * get that notes mongoDB object ID (objID)
          * updateNoteById(id, "somethingNew")
@@ -115,7 +117,7 @@ class AccountNotesDaoTest {
 
     @Test
     void addTagByNoteId() throws IOException {
-        /**
+        /** sudo code
          * create new note by existing ID
          * get current list of note tags (tagList)
          * assertNotNull(tagList)

@@ -37,7 +37,7 @@ class ActivityLogsDaoTest {
 
     @Test
     void create() throws IOException {
-        /**
+        /** sudo code
          * get count of existing logs by an account ID (oldCount)
          * create new activity log by that accountID (log1)
          * assertNotNull(log1)
@@ -66,7 +66,7 @@ class ActivityLogsDaoTest {
 
     @Test
     void updateLogsById() throws IOException {
-        /**
+        /** sudo code
          * get logs associated with an existing accountID in db (List<ActivityLogs> idLogs)
          * update all logs with a set string (newString)
          * get new List<activityLogs> (newLogs) of all associated activityLogs
