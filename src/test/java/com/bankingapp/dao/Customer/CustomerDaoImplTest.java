@@ -2,6 +2,7 @@ package com.bankingapp.dao.Customer;
 
 import com.bankingapp.model.Account;
 import com.bankingapp.model.Customer;
+import com.bankingapp.service.hashStringHandler;
 import com.bankingapp.util.Postgres.ConnectionUtil;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,29 @@ class CustomerDaoImplTest {
                 ps.executeUpdate();
             }
         }
+    }
+    @Test
+    void passwordHashes() {
+        /**
+         * create a default user with a new custom password (passStr), (defaultUser)
+         * create a hashStringHandler object (handler)
+         * assertNotNull(handler
+         *
+         * get the hashedUserString as (hashedPass)
+         */
+        String passStr = "customPassword123";
+        Customer defaultUser = getDefaultCustomer();
+        defaultUser.setPasswordHash(new hashStringHandler().convertToArgon2(passStr));
+
+        hashStringHandler handler = new hashStringHandler();
+        String hashedPass = defaultUser.getPasswordHash();
+
+        assertAll(
+                () -> assertNotEquals(passStr, hashedPass),
+                () -> assertTrue(hashedPass.startsWith("$argon2")),
+                () -> assertTrue(handler.checkHash(passStr, hashedPass)),
+                () -> assertFalse(handler.checkHash("wrongPassword", hashedPass))
+        );
     }
 
     @Test

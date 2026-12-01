@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EmployeeServiceTest {
     private static EmployeeDao dao = new EmployeeDaoImpl();
+
     @Test
     @Order(2)
     void login() {
@@ -43,8 +44,16 @@ class EmployeeServiceTest {
         EmployeeService service = new EmployeeService(dao);
         Employee empLogin = service.login(empUser, empPass);
 
+        assertNotNull(empLogin);
+
+        hashStringHandler handler = new hashStringHandler();
+        String storedHash = empLogin.getPasswordHash();
+
         assertAll(
-                () -> assertNotNull(empLogin),
+                () -> assertNotEquals(empPass, storedHash), // stored value is not plain text
+                () -> assertTrue(handler.checkHash(empPass, storedHash)),
+                () -> assertNull(service.login(empUser, "wrongPassword")),
+                () -> assertNull(service.login(empUser, storedHash)), // the hash itself is not a password
                 () -> assertNull(service.login(null, empPass)),
                 () -> assertNull(service.login(empUser, null)),
                 () -> assertNull(service.login(null, null)),
@@ -61,18 +70,17 @@ class EmployeeServiceTest {
     @Order(1)
     void employeeIsInDatabase(String empUser, String empPass) throws SQLException {
         /** sudo-code
-         * run query in database checking for empUser and empPass in employees table
-         * assertTrue(isInTable)
+         * run query in database for the stored hash of empUser
+         * assertTrue(checkHash(empPass, storedHash))
          */
-        String sql = "SELECT EXISTS (SELECT 1 FROM employees WHERE username = ? AND password_hash = ?)";
+        String sql = "SELECT password_hash FROM employees WHERE username = ?";
         try (Connection conn = ConnectionUtil.getConnection_prop();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, empUser);
-            stmt.setString(2, empPass);
 
             try (ResultSet rs = stmt.executeQuery()) {
-                assertTrue(rs.next());
-                assertTrue(rs.getBoolean(1), "Expected user to exist");
+                assertTrue(rs.next(), "Expected user to exist");
+                assertTrue(new hashStringHandler().checkHash(empPass, rs.getString("password_hash")));
             }
         }
     }
