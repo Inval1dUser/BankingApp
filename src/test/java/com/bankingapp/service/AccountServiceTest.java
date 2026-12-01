@@ -15,14 +15,6 @@ class AccountServiceTest {
     }
 
     @Test
-    void getAllCustomerAccounts() {
-    }
-
-    @Test
-    void getAccount() {
-    }
-
-    @Test
     void closeAccount() {
     }
 
