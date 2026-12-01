@@ -1,7 +1,84 @@
 package com.bankingapp.service;
 
+import com.bankingapp.dao.Employee.EmployeeDao;
+import com.bankingapp.dao.Employee.EmployeeDaoImpl;
+import com.bankingapp.model.Employee;
+import com.bankingapp.util.Postgres.ConnectionUtil;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class EmployeeServiceTest {
+    private static EmployeeDao dao = new EmployeeDaoImpl();
+    @Test
+    @Order(2)
+    void login() {
+        /** sudo-code
+         * take existing employee username (empUser) and password (empPass)
+         * run database query
+         *
+         * create employee object (emp1)
+         * assertNotNull(emp1)
+         *
+         * create employee login (empLogin)
+         * tests
+         *      assertNotNull(empLogin)
+         *      assertNull(login(null, empPass))
+         *      assertNull(login(empUser, null))
+         *      assertEquals(empUser, empLogin.getUser)
+         *      assertNotEquals(empPass, empPass) // for when password hashing is implimented
+         *
+         */
+        String empUser = "rgreen";
+        String empPass = "hash_rachel";
 
+        EmployeeService service = new EmployeeService(dao);
+        Employee empLogin = service.login(empUser, empPass);
+
+        assertAll(
+                () -> assertNotNull(empLogin),
+                () -> assertNull(service.login(null, empPass)),
+                () -> assertNull(service.login(empUser, null)),
+                () -> assertNull(service.login(null, null)),
+                () -> assertEquals(empUser, empLogin.getUsername())
+        );
+
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "rgreen, hash_rachel", // sample employees from sample_data.sql
+            "jlee, hash_jordan"
+    })
+    @Order(1)
+    void employeeIsInDatabase(String empUser, String empPass) throws SQLException {
+        /** sudo-code
+         * run query in database checking for empUser and empPass in employees table
+         * assertTrue(isInTable)
+         */
+        String sql = "SELECT EXISTS (SELECT 1 FROM employees WHERE username = ? AND password_hash = ?)";
+        try (Connection conn = ConnectionUtil.getConnection_prop();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, empUser);
+            stmt.setString(2, empPass);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                assertTrue(rs.next());
+                assertTrue(rs.getBoolean(1), "Expected user to exist");
+            }
+        }
+    }
+
+    @Test
+    void createEmployee() {
+
+    }
 }
