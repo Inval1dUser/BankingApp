@@ -2,6 +2,7 @@ package com.bankingapp.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 import com.bankingapp.dao.Account.AccountDao;
 import com.bankingapp.model.Account;
@@ -14,31 +15,34 @@ public class AccountService {
     }
 
     // US-05 and US-06 - Creates a new bank account (checking or saving)
-    private Account openAccount(Long customerId, Long accountNum, String type){
-        if(customerId == null || accountNum == null){
+    private Account openAccount(Long customerId, String type) {
+        if (customerId == null) {
             return null;
         }
+        // try a few random 10-digit numbers in case one is already taken
+        for (int attempt = 0; attempt < 5; attempt++) {
+            Long accountNum = ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L);
+            if (accountDao.findByAccountNum(accountNum) == null) {
+                Account account = new Account(
+                    accountNum,
+                    BANK_ROUTING_NUM,
+                    customerId,
+                    type,
+                    "ACTIVE",
+                    BigDecimal.ZERO,
+                    null
+                );
+                return accountDao.create(account);
+            }
+        }
+        return null;
+    }
 
-        //returns null if account already exists
-        if(accountDao.findByAccountNum(accountNum) != null){
-            return null;
-        }
-        Account account = new Account(
-            accountNum,
-            BANK_ROUTING_NUM,
-            customerId,
-            type,
-            "ACTIVE",
-            BigDecimal.ZERO,
-            null
-        );
-        return accountDao.create(account);
+    public Account openChecking(Long customerId) {
+        return openAccount(customerId,"CHECKING");
     }
-    public Account openChecking(Long customerId, Long accountNum, String type) {
-        return openAccount(customerId, accountNum, "CHECKING");
-    }
-    public Account openSaving(Long customerId, Long accountNum, String type) {
-        return openAccount(customerId, accountNum, "SAVINGS");
+    public Account openSaving(Long customerId) {
+        return openAccount(customerId, "SAVINGS");
     }
     /* 
         US-07 and US-20 

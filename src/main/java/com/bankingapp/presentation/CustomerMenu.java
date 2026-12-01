@@ -71,6 +71,17 @@ public class CustomerMenu {
     }
 
     private void openAccount(String type) {
+        Account created;
+        if (type.equals("CHECKING")) {
+            created = accountService.openChecking(customer.getCustomerId());
+        } else {
+            created = accountService.openSaving(customer.getCustomerId());
+        }
+        if (created == null) {
+            System.out.println("Could not open the account. Please try again.");
+        } else {
+            System.out.println(type + " account opened. Account number: " + created.getAccountNum());
+        }
     }
 
     private void deposit() {
