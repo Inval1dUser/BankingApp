@@ -41,6 +41,8 @@ public class EmployeeMenu {
                 case "3" -> wireTransfer();
                 case "4" -> freezeAccount();
                 case "5" -> unfreezeAccount();
+                case "6" -> addNotes();
+                case "7" -> viewNotes();
                 case "0" -> {
                     System.out.println("Logged out.");
                     return;
@@ -112,6 +114,13 @@ public class EmployeeMenu {
         }
     }
 
+    private void addNotes(){
+
+    }
+
+    private void viewNotes(){
+        
+    }
     private Account pickCustomerAccount(){
         Long customerId = input.readLong("Customer ID: ");
         List<Account> accounts = accountService.getAllCustomerAccounts(customerId);
