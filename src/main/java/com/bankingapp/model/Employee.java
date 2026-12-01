@@ -1,5 +1,7 @@
 package com.bankingapp.model;
 
+import com.bankingapp.service.hashStringHandler;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -12,6 +14,8 @@ public class Employee {
     private String username;
     private String passwordHash;
     private LocalDateTime createdAt;
+
+    final hashStringHandler handler = new hashStringHandler();
 
     public Employee(){
     }

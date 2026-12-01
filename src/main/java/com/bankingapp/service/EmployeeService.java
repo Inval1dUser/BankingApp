@@ -5,6 +5,7 @@ import com.bankingapp.model.Employee;
 
 public class EmployeeService {
     private final EmployeeDao employeeDao;
+    private hashStringHandler handler = new hashStringHandler();
 
     public EmployeeService(EmployeeDao employeeDao){
         this.employeeDao = employeeDao;
@@ -20,8 +21,10 @@ public class EmployeeService {
         if (employee == null){
             return null;
         }
-        // plain text password check for now. will implement hashed passwords 
-        if (!password.equals(employee.getPasswordHash())){
+
+        // compare the entered password against the stored Argon2 hash
+        boolean isPasswordCorrect = handler.checkHash(password, employee.getPasswordHash());
+        if (!Boolean.valueOf(isPasswordCorrect)) {
             return null; //password is wrong
         }
 

@@ -1,6 +1,9 @@
 package com.bankingapp.model;
 
+import javax.swing.*;
 import java.time.LocalDate;
+
+import com.bankingapp.service.hashStringHandler;
 
 public class Customer {
     private Long customerId;
@@ -11,6 +14,7 @@ public class Customer {
     private String passwordHash;
     private String ssn;
     private LocalDate accountCreationDate;
+    private hashStringHandler handler = new hashStringHandler();
 
     public Customer(){
     }
@@ -24,9 +28,9 @@ public class Customer {
         this.firstName = firstName;
         this.dateOfBirth = dateOfBirth;
         this.username = username;
-        this.passwordHash = passwordHash;
         this.ssn = ssn;
         this.accountCreationDate = accountCreationDate;
+        this.passwordHash = passwordHash;
     }
 
     public String getFirstName() {

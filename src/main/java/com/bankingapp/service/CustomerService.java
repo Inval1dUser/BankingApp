@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class CustomerService {
-    final hashStringHandler hashStringHandler = new hashStringHandler();
+    final hashStringHandler handler = new hashStringHandler();
     private final CustomerDao customerDao;
 
     public CustomerService(CustomerDao customerDao){
@@ -15,7 +15,7 @@ public class CustomerService {
     }
 
     protected boolean checkHash(String initStr, String hashPass) {
-        return hashStringHandler.checkHash(initStr, hashPass);
+        return handler.checkHash(initStr, hashPass);
     }
 
     /*
@@ -65,7 +65,7 @@ public class CustomerService {
                 firstName.trim(),
                 dateOfBirth,
                 username.trim(),
-                password, //plain text for now
+                handler.convertToArgon2(password), //now stored in hashed form
                 ssn,
                 LocalDate.now()
             );
@@ -88,8 +88,9 @@ public class CustomerService {
         if (customer == null){
             return null;
         }
-        // plain text password check for now. will implement hashed passwords 
-        if (!password.equals(customer.getPasswordHash())){
+        // plain text password check for now. will implement hashed passwords
+        boolean isPasswordCorrect = handler.checkHash(password, customer.getPasswordHash());
+        if (!Boolean.valueOf(isPasswordCorrect)) {
             return null; //password is wrong
         }
 
