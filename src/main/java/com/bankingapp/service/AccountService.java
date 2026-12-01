@@ -16,7 +16,7 @@ public class AccountService {
 
     // US-05 and US-06 - Creates a new bank account (checking or saving)
     private Account openAccount(Long customerId, String type) {
-        if (customerId == null) {
+        if (customerId == null || type == null) {
             return null;
         }
         // try a few random 10-digit numbers in case one is already taken
@@ -38,10 +38,16 @@ public class AccountService {
         return null;
     }
 
-    public Account openChecking(Long customerId) {
+    public Account openChecking(Long customerId) throws NullPointerException {
+        if (customerId == null) {
+            throw new NullPointerException("Null paramaters are not accepted");
+        }
         return openAccount(customerId,"CHECKING");
     }
-    public Account openSaving(Long customerId) {
+    public Account openSaving(Long customerId) throws NullPointerException {
+        if (customerId == null) {
+            throw new NullPointerException("Null paramaters are not accepted");
+        }
         return openAccount(customerId, "SAVINGS");
     }
     /* 
@@ -67,18 +73,21 @@ public class AccountService {
     
     // US-09 - close Account (balance has to be zero)
     public boolean closeAccount(Long accountNum) {
+        if(accountNum == null) return false;
+
         Account account = accountDao.findByAccountNum(accountNum);
         if(account == null){
             return false;
         }
         // Account needs to be 0 in order to close the account
-        if(account.getBalance().compareTo(BigDecimal.ZERO) != 0){
+        if(account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
             return false;
         }
         // If the account is already closed then dont close again
         if("CLOSED".equals(account.getStatus())){
             return false;
         }
+
         return accountDao.updateStatus(accountNum, "CLOSED");
     }
 
