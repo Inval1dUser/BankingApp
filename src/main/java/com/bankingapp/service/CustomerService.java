@@ -7,11 +7,30 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class CustomerService {
+    final hashStringHandler hashStringHandler = new hashStringHandler();
     private final CustomerDao customerDao;
 
     public CustomerService(CustomerDao customerDao){
         this.customerDao = customerDao;
     }
+
+    protected boolean checkHash(String initStr, String hashPass) {
+        return hashStringHandler.checkHash(initStr, hashPass);
+    }
+
+    /*
+    convert password to hash
+      - hashPassword(String password)
+    convert Hash object to string
+       - getHashasString(Hash hash)
+    compare a given string against a hash string and verify they are the same
+      - compareAgainstHash(String password, String )
+    verify a given plain-string password match a given username
+    in the database
+      - verifyLoginAgainstHash(
+     */
+
+
 
     // US-01 - register a new customer
     public Customer register(String username, String password, 
