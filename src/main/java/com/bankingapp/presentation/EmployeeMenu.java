@@ -1,14 +1,13 @@
 package com.bankingapp.presentation;
 
 import com.bankingapp.model.Employee;
-import com.bankingapp.model.Customer;
 import com.bankingapp.model.Account;
 
 import com.bankingapp.service.AccountService;
 import com.bankingapp.service.TransactionService;
-import com.bankingapp.service.CustomerService;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 public class EmployeeMenu {
     private final Employee employee;
@@ -70,12 +69,47 @@ public class EmployeeMenu {
     }
 
     private void wireTransfer() {
+        System.out.println("Wire FROM:");
+        Account from = pickCustomerAccount();
+        if (from == null) {
+            return;
+        }
+        Long toAccountNum = input.readLong("Wire TO (account number): ");
+        BigDecimal amount = input.readAmount("Amount to wire: ");
+    
+        boolean isConfirm = transactionService.wireTransfer(
+                from.getAccountNum(), toAccountNum, amount, employee.getEmployeeId());
+        if (isConfirm) {
+            Account updated = accountService.getAccount(from.getAccountNum());
+            System.out.println("Wire successful. New balance on " + from.getAccountNum()
+                    + ": $" + updated.getBalance());
+        } else {
+            System.out.println("Wire failed. Check the account numbers, amount, balance, and that both accounts are active.");
+        }
     }
 
     private void freezeAccount() {
+        Account account = pickCustomerAccount();
+        if (account == null) {
+            return;
+        }
+        if (accountService.freezeAccount(account.getAccountNum())) {
+            System.out.println("Account " + account.getAccountNum() + " is now FROZEN.");
+        } else {
+            System.out.println("Could not freeze. Only ACTIVE accounts can be frozen.");
+        }
     }
-
+    
     private void unfreezeAccount() {
+        Account account = pickCustomerAccount();
+        if (account == null) {
+            return;
+        }
+        if (accountService.unfreezeAccount(account.getAccountNum())) {
+            System.out.println("Account " + account.getAccountNum() + " is now ACTIVE.");
+        } else {
+            System.out.println("Could not unfreeze. Only FROZEN accounts can be unfrozen.");
+        }
     }
 
     private Account pickCustomerAccount(){
