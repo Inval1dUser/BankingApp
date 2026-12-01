@@ -30,8 +30,6 @@ public class CustomerService {
       - verifyLoginAgainstHash(
      */
 
-
-
     // US-01 - register a new customer
     public Customer register(String username, String password, 
                              String firstName, String lastName, 
@@ -55,7 +53,7 @@ public class CustomerService {
                 digits = ssn.replace("-", "").trim();
             }
             if (!digits.matches("\\d{9}")) {
-                return null;
+                throw new IllegalArgumentException("SSN must be 9 digits.");
             }
             ssn = digits.substring(0, 3) + "-" + digits.substring(3, 5) + "-" + digits.substring(5);
 
