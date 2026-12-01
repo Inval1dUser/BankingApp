@@ -1,8 +1,14 @@
 package com.bankingapp.presentation;
 
 import com.bankingapp.model.Employee;
+import com.bankingapp.model.Customer;
+import com.bankingapp.model.Account;
+
 import com.bankingapp.service.AccountService;
 import com.bankingapp.service.TransactionService;
+import com.bankingapp.service.CustomerService;
+
+import java.util.List;
 
 public class EmployeeMenu {
     private final Employee employee;
@@ -47,9 +53,20 @@ public class EmployeeMenu {
     }
 
     private void lookUpCustomer() {
+        Long customerId = input.readLong("Customer ID: ");
+        List<Account> accounts = accountService.getAllCustomerAccounts(customerId);
+        printer.printAccounts(accounts);
     }
 
     private void viewAccountHistory() {
+        Account account = pickCustomerAccount();
+        if (account == null) {
+            System.out.println("Account not found.");
+            return;
+        }
+        System.out.println("History for account " + account.getAccountNum()
+                + " (" + account.getAccountType() + ", " + account.getStatus() + ")");
+        printer.printTransactions(transactionService.getHistory(account.getAccountNum()));
     }
 
     private void wireTransfer() {
@@ -59,5 +76,26 @@ public class EmployeeMenu {
     }
 
     private void unfreezeAccount() {
+    }
+
+    private Account pickCustomerAccount(){
+        Long customerId = input.readLong("Customer ID: ");
+        List<Account> accounts = accountService.getAllCustomerAccounts(customerId);
+        if(accounts.isEmpty()){
+            System.out.println("No accounts found for that customer");
+            return null;
+        }
+        System.out.println("Select an account:");
+        for(int i = 0; i < accounts.size();i++){
+            Account a = accounts.get(i);
+            System.out.printf("%d. %d %s %s $%,.2f%n",
+                i + 1, a.getAccountNum(), a.getAccountType(), a.getStatus(), a.getBalance());
+        }
+        Long choice = input.readLong("> ");
+        if (choice == null || choice < 1 || choice > accounts.size()) {
+            System.out.println("Invalid choice.");
+            return null;
+        }
+        return accounts.get(choice.intValue() - 1);
     }
 }
