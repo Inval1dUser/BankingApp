@@ -9,6 +9,7 @@ import com.bankingapp.service.CustomerService;
 import com.bankingapp.service.EmployeeService;
 import com.bankingapp.service.TransactionService;
 import com.bankingapp.model.Customer;
+import com.bankingapp.model.Employee;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -101,5 +102,14 @@ public class ConsoleApp {
     }
 
     private void employeeLogin() {
+        String username = input.readLine("Username: ");
+        String password = input.readLine("Password: ");
+
+        Employee employee = employeeService.login(username, password);
+        if(employee == null){
+            System.out.println("Invalid username or passowrd.");
+            return;
+        }
+        new EmployeeMenu(employee, input, printer, accountService, transactionService).show();
     }
 }

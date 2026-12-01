@@ -21,13 +21,29 @@ public class EmployeeMenu {
     }
 
     public void show() {
-        System.out.println("===== Employee Menu =====");
-        System.out.println("1. Look up a customer's accounts");
-        System.out.println("2. View an account's transaction history");
-        System.out.println("3. Wire transfer for a customer");
-        System.out.println("4. Freeze an account");
-        System.out.println("5. Unfreeze an account");
-        System.out.println("0. Logout");
+        while(true){
+            System.out.println("===== Employee Menu =====");
+            System.out.println("1. Look up a customer's accounts");
+            System.out.println("2. View an account's transaction history");
+            System.out.println("3. Wire transfer for a customer");
+            System.out.println("4. Freeze an account");
+            System.out.println("5. Unfreeze an account");
+            System.out.println("0. Logout");
+            String choice = input.readLine("> ");
+            switch(choice){
+                case "1" -> lookUpCustomer();
+                case "2" -> viewAccountHistory();
+                case "3" -> wireTransfer();
+                case "4" -> freezeAccount();
+                case "5" -> unfreezeAccount();
+                case "0" -> {
+                    System.out.println("Logged out.");
+                    return;
+                }
+                default -> System.out.println("Invalid choice");
+            }
+        }
+
     }
 
     private void lookUpCustomer() {
