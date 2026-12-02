@@ -130,7 +130,7 @@ public class EmployeeMenu {
         }
         if (accountService.unfreezeAccount(account.getAccountNum())) {
             System.out.println("Account " + account.getAccountNum() + " is now ACTIVE.");
-            record(account.getCustomerId(), ActivityLogService.FREEZE_ACCOUNT,
+            record(account.getCustomerId(), ActivityLogService.UNFREEZE_ACCOUNT,
             "Unfroze account " + account.getAccountNum());
         } else {
             System.out.println("Could not unfreeze. Only FROZEN accounts can be unfrozen.");
