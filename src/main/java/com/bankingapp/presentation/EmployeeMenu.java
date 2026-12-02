@@ -1,5 +1,9 @@
 package com.bankingapp.presentation;
 
+import com.bankingapp.dao.Account.AccountDao;
+import com.bankingapp.dao.Account.AccountDaoImpl;
+import com.bankingapp.dao.Employee.EmployeeDao;
+import com.bankingapp.dao.Employee.EmployeeDaoImpl;
 import com.bankingapp.model.Employee;
 import com.bankingapp.model.Account;
 import com.bankingapp.model.ActivityLog;
@@ -22,6 +26,7 @@ public class EmployeeMenu {
     private final TransactionService transactionService;
     private final AccountNoteService noteService;
     private final ActivityLogService logService;
+    private AccountDao accountDao;
 
     public EmployeeMenu(Employee employee, InputHelper input, Printer printer,
                         AccountService accountService, TransactionService transactionService,
@@ -33,6 +38,7 @@ public class EmployeeMenu {
         this.accountService = accountService;
         this.transactionService = transactionService;
         this.logService = logService;
+        this.accountDao = new AccountDaoImpl();
     }
 
     public void show() {
@@ -94,25 +100,40 @@ public class EmployeeMenu {
             return;
         }
         Long toAccountNum = input.readLong("Wire TO (account number): ");
-        BigDecimal amount = input.readAmount("Amount to wire: ");
-    
-        boolean isConfirm = transactionService.wireTransfer(
-                from.getAccountNum(), toAccountNum, amount, employee.getEmployeeId());
-        
-        String text = input.readLine("Note (required):  ");
-        if (text.isEmpty()) {
-            System.out.println("Note text is required.");
+        Account account = accountService.getAccount(toAccountNum);
+        if (account == null) {
+            System.out.println("Account Number not found.");
             return;
         }
-        if (isConfirm) {
-            Account updated = accountService.getAccount(from.getAccountNum());
-            System.out.println("Wire successful. New balance on " + from.getAccountNum()
-                    + ": $" + updated.getBalance());
-            noteService.addNote(from.getAccountNum(), employee.getEmployeeId(), text, List.of("wire"));
-            record(from.getCustomerId(), ActivityLogService.WIRE_TRANSFER,
-            "Wired $" + amount + " from account " + from.getAccountNum() + " to account " + toAccountNum);
-        } else {
-            System.out.println("Wire failed. Check the account numbers, amount, balance, and that both accounts are active.");
+
+        BigDecimal amount = input.readAmount("Amount to wire: ");
+        if(amount.doubleValue() > from.getBalance().doubleValue() || amount.doubleValue() < 0) {
+            System.out.println("Invalid wire amount.");
+            return;
+        }
+
+        boolean isConfirm = false;
+        String text = null;
+        try {
+            text = input.readLine("Note (required):  ");
+            if (text.isEmpty()) {
+                System.out.println("Note text is required.");
+                return;
+            }
+
+            isConfirm = transactionService.wireTransfer(
+                    from.getAccountNum(), toAccountNum, amount, employee.getEmployeeId());
+        } finally {
+            if (isConfirm) {
+                Account updated = accountService.getAccount(from.getAccountNum());
+                System.out.println("Wire successful. New balance on " + from.getAccountNum()
+                        + ": $" + updated.getBalance());
+                noteService.addNote(from.getAccountNum(), employee.getEmployeeId(), text, List.of("wire"));
+                record(from.getCustomerId(), ActivityLogService.WIRE_TRANSFER,
+                        "Wired $" + amount + " from account " + from.getAccountNum() + " to account " + toAccountNum);
+            } else {
+                System.out.println("Wire failed. Check the account numbers, amount, balance, and that both accounts are active.");
+            }
         }
     }
 
