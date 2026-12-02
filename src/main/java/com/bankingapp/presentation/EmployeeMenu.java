@@ -98,10 +98,17 @@ public class EmployeeMenu {
     
         boolean isConfirm = transactionService.wireTransfer(
                 from.getAccountNum(), toAccountNum, amount, employee.getEmployeeId());
+        
+        String text = input.readLine("Note (required):  ");
+        if (text.isEmpty()) {
+            System.out.println("Note text is required.");
+            return;
+        }
         if (isConfirm) {
             Account updated = accountService.getAccount(from.getAccountNum());
             System.out.println("Wire successful. New balance on " + from.getAccountNum()
                     + ": $" + updated.getBalance());
+            noteService.addNote(from.getAccountNum(), employee.getEmployeeId(), text, List.of("wire"));
             record(from.getCustomerId(), ActivityLogService.WIRE_TRANSFER,
             "Wired $" + amount + " from account " + from.getAccountNum() + " to account " + toAccountNum);
         } else {
