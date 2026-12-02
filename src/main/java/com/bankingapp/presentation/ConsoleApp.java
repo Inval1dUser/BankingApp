@@ -2,6 +2,7 @@ package com.bankingapp.presentation;
 
 import com.bankingapp.dao.Account.AccountDaoImpl;
 import com.bankingapp.dao.AccountNote.AccountNotesDaoImpl;
+import com.bankingapp.dao.ActivityLogs.ActivityLogsDaoImpl;
 import com.bankingapp.service.AccountNoteService;
 import com.bankingapp.dao.Customer.CustomerDaoImpl;
 import com.bankingapp.dao.Employee.EmployeeDaoImpl;
@@ -43,8 +44,10 @@ public class ConsoleApp {
         TransactionDaoImpl transactionDao = new TransactionDaoImpl();
 
         AccountNotesDaoImpl noteDao;
+        ActivityLogsDaoImpl logDao;
         try {
             noteDao = new AccountNotesDaoImpl();
+            logDao = new ActivityLogsDaoImpl();
         } catch (IOException e) {
             System.out.println("Could not connect to the notes database: " + e.getMessage());
             return;
@@ -63,6 +66,7 @@ public class ConsoleApp {
             app.run();
         } finally {
             noteDao.close();
+            logDao.close();
         }
     }
 

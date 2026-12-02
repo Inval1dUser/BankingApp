@@ -2,9 +2,10 @@ package com.bankingapp.presentation;
 
 import com.bankingapp.model.Employee;
 import com.bankingapp.model.Account;
-
+import com.bankingapp.model.ActivityLog;
 import com.bankingapp.service.AccountNoteService;
 import com.bankingapp.service.AccountService;
+import com.bankingapp.service.ActivityLogService;
 import com.bankingapp.service.TransactionService;
 
 import java.util.Arrays;
@@ -18,16 +19,18 @@ public class EmployeeMenu {
     private final AccountService accountService;
     private final TransactionService transactionService;
     private final AccountNoteService noteService;
+    private final ActivityLogService logService;
 
     public EmployeeMenu(Employee employee, InputHelper input, Printer printer,
                         AccountService accountService, TransactionService transactionService,
-                        AccountNoteService noteService) {
+                        AccountNoteService noteService, ActivityLogService logService) {
         this.noteService = noteService;
         this.employee = employee;
         this.input = input;
         this.printer = printer;
         this.accountService = accountService;
         this.transactionService = transactionService;
+        this.logService = logService;
     }
 
     public void show() {
@@ -40,6 +43,7 @@ public class EmployeeMenu {
             System.out.println("5. Unfreeze an account");
             System.out.println("6. Add a note to an account");
             System.out.println("7. View notes on an account");
+            System.out.println("8. View activity log for a customer");
             System.out.println("0. Logout");
             String choice = input.readLine("> ");
             switch(choice){
@@ -50,6 +54,7 @@ public class EmployeeMenu {
                 case "5" -> unfreezeAccount();
                 case "6" -> addNotes();
                 case "7" -> viewNotes();
+                case "8" -> viewActivityLog();
                 case "0" -> {
                     System.out.println("Logged out.");
                     return;
@@ -176,5 +181,9 @@ public class EmployeeMenu {
             return null;
         }
         return accounts.get(choice.intValue() - 1);
+    }
+
+    private void viewActivityLog(){
+
     }
 }
