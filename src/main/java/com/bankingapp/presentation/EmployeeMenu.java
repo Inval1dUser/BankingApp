@@ -39,6 +39,7 @@ public class EmployeeMenu {
             System.out.println("4. Freeze an account");
             System.out.println("5. Unfreeze an account");
             System.out.println("6. Add a note to an account");
+            System.out.println("7. View notes on an account");
             System.out.println("0. Logout");
             String choice = input.readLine("> ");
             switch(choice){
@@ -145,7 +146,16 @@ public class EmployeeMenu {
     }
 
     private void viewNotes(){
-        
+        Account account = pickCustomerAccount();
+        if (account == null) {
+            return;
+        }
+        System.out.println("Notes for account " + account.getAccountNum() + ":");
+        try {
+            printer.printNotes(noteService.getNotes(account.getAccountNum()));
+        } catch (RuntimeException e) {
+            System.out.println("Could not load notes: database error.");
+        }
     }
     private Account pickCustomerAccount(){
         Long customerId = input.readLong("Customer ID: ");

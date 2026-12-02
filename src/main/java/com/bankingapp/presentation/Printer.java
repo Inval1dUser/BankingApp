@@ -1,8 +1,10 @@
 package com.bankingapp.presentation;
 
 import com.bankingapp.model.Account;
+import com.bankingapp.model.AccountNote;
 import com.bankingapp.model.Transaction;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class Printer {
@@ -49,4 +51,21 @@ public class Printer {
         }
 
     }
+
+    // Prints account notes newest first: timestamp, authoring employee, tags, and text.
+    // Should print "No notes found." if the list is empty.
+    public void printNotes(List<AccountNote> notes) {
+        if (notes == null || notes.isEmpty()) {
+            System.out.println("No notes found.");
+            return;
+        }
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        for (AccountNote n : notes) {
+            String when = n.getTimestamp() == null ? "unknown time" : n.getTimestamp().format(fmt);
+            System.out.println("[" + when + "] Employee #" + n.getEmployeeId()
+                    + "  Tags: " + String.join(", ", n.getTags() == null ? List.of() : n.getTags()));
+            System.out.println("    " + n.getNote());
+        }
+    }
+
 }
