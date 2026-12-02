@@ -3,9 +3,11 @@ package com.bankingapp.presentation;
 import com.bankingapp.model.Employee;
 import com.bankingapp.model.Account;
 
+import com.bankingapp.service.AccountNoteService;
 import com.bankingapp.service.AccountService;
 import com.bankingapp.service.TransactionService;
 
+import java.util.Arrays;
 import java.util.List;
 import java.math.BigDecimal;
 
@@ -15,9 +17,12 @@ public class EmployeeMenu {
     private final Printer printer;
     private final AccountService accountService;
     private final TransactionService transactionService;
+    private final AccountNoteService noteService;
 
     public EmployeeMenu(Employee employee, InputHelper input, Printer printer,
-                        AccountService accountService, TransactionService transactionService) {
+                        AccountService accountService, TransactionService transactionService,
+                        AccountNoteService noteService) {
+        this.noteService = noteService;
         this.employee = employee;
         this.input = input;
         this.printer = printer;
@@ -33,6 +38,7 @@ public class EmployeeMenu {
             System.out.println("3. Wire transfer for a customer");
             System.out.println("4. Freeze an account");
             System.out.println("5. Unfreeze an account");
+            System.out.println("6. Add a note to an account");
             System.out.println("0. Logout");
             String choice = input.readLine("> ");
             switch(choice){
@@ -115,7 +121,27 @@ public class EmployeeMenu {
     }
 
     private void addNotes(){
+        Account account = pickCustomerAccount();
+        if (account == null) {
+            return;
+        }
+        String text = input.readLine("Note: ");
+        if (text.isEmpty()) {
+            System.out.println("Note text is required.");
+            return;
+        }
+        System.out.println("Suggested tags: " + String.join(", ", AccountNoteService.SUGGESTED_TAGS));
+        String tagLine = input.readLine("Tags (comma-separated, blank for \"general\"): ");
+        List<String> tags = Arrays.asList(tagLine.split(","));
 
+        try {
+            noteService.addNote(account.getAccountNum(), employee.getEmployeeId(), text, tags);
+            System.out.println("Note added to account " + account.getAccountNum() + ".");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Could not add note: " + e.getMessage());
+        } catch (RuntimeException e) {
+            System.out.println("Could not add note: database error.");
+        }
     }
 
     private void viewNotes(){

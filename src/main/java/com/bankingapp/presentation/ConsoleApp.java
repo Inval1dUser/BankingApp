@@ -1,6 +1,8 @@
 package com.bankingapp.presentation;
 
 import com.bankingapp.dao.Account.AccountDaoImpl;
+import com.bankingapp.dao.AccountNote.AccountNotesDaoImpl;
+import com.bankingapp.service.AccountNoteService;
 import com.bankingapp.dao.Customer.CustomerDaoImpl;
 import com.bankingapp.dao.Employee.EmployeeDaoImpl;
 import com.bankingapp.dao.Transaction.TransactionDaoImpl;
@@ -11,6 +13,7 @@ import com.bankingapp.service.TransactionService;
 import com.bankingapp.model.Customer;
 import com.bankingapp.model.Employee;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 public class ConsoleApp {
@@ -20,10 +23,13 @@ public class ConsoleApp {
     private final EmployeeService employeeService;
     private final AccountService accountService;
     private final TransactionService transactionService;
+    private final AccountNoteService noteService;
 
     public ConsoleApp(InputHelper input, Printer printer,
                       CustomerService customerService, EmployeeService employeeService,
-                      AccountService accountService, TransactionService transactionService) {
+                      AccountService accountService, TransactionService transactionService,
+                      AccountNoteService noteService) {
+        this.noteService = noteService;
         this.input = input;
         this.printer = printer;
         this.customerService = customerService;
@@ -36,15 +42,28 @@ public class ConsoleApp {
         AccountDaoImpl accountDao = new AccountDaoImpl();
         TransactionDaoImpl transactionDao = new TransactionDaoImpl();
 
+        AccountNotesDaoImpl noteDao;
+        try {
+            noteDao = new AccountNotesDaoImpl();
+        } catch (IOException e) {
+            System.out.println("Could not connect to the notes database: " + e.getMessage());
+            return;
+        }
+
         ConsoleApp app = new ConsoleApp(
             new InputHelper(),
             new Printer(),
             new CustomerService(new CustomerDaoImpl()),
             new EmployeeService(new EmployeeDaoImpl()),
             new AccountService(accountDao),
-            new TransactionService(accountDao, transactionDao)
+            new TransactionService(accountDao, transactionDao),
+            new AccountNoteService(noteDao)
         );
-        app.run();
+        try {
+            app.run();
+        } finally {
+            noteDao.close();
+        }
     }
 
     public void run() {
@@ -110,6 +129,6 @@ public class ConsoleApp {
             System.out.println("Invalid username or passowrd.");
             return;
         }
-        new EmployeeMenu(employee, input, printer, accountService, transactionService).show();
+        new EmployeeMenu(employee, input, printer, accountService, transactionService, noteService).show();
     }
 }
