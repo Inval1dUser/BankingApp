@@ -4,6 +4,7 @@ import com.bankingapp.dao.Account.AccountDaoImpl;
 import com.bankingapp.dao.AccountNote.AccountNotesDaoImpl;
 import com.bankingapp.dao.ActivityLogs.ActivityLogsDaoImpl;
 import com.bankingapp.service.AccountNoteService;
+import com.bankingapp.service.ActivityLogService;
 import com.bankingapp.dao.Customer.CustomerDaoImpl;
 import com.bankingapp.dao.Employee.EmployeeDaoImpl;
 import com.bankingapp.dao.Transaction.TransactionDaoImpl;
@@ -25,18 +26,20 @@ public class ConsoleApp {
     private final AccountService accountService;
     private final TransactionService transactionService;
     private final AccountNoteService noteService;
+    private final ActivityLogService logService;
 
     public ConsoleApp(InputHelper input, Printer printer,
                       CustomerService customerService, EmployeeService employeeService,
                       AccountService accountService, TransactionService transactionService,
-                      AccountNoteService noteService) {
-        this.noteService = noteService;
+                      AccountNoteService noteService, ActivityLogService logService) {
         this.input = input;
         this.printer = printer;
         this.customerService = customerService;
         this.employeeService = employeeService;
         this.accountService = accountService;
         this.transactionService = transactionService;
+        this.noteService = noteService;
+        this.logService = logService;
     }
 
     public static void main(String[] args) {
@@ -60,7 +63,8 @@ public class ConsoleApp {
             new EmployeeService(new EmployeeDaoImpl()),
             new AccountService(accountDao),
             new TransactionService(accountDao, transactionDao),
-            new AccountNoteService(noteDao)
+            new AccountNoteService(noteDao),
+            new ActivityLogService(logDao)
         );
         try {
             app.run();
@@ -133,6 +137,6 @@ public class ConsoleApp {
             System.out.println("Invalid username or passowrd.");
             return;
         }
-        new EmployeeMenu(employee, input, printer, accountService, transactionService, noteService).show();
+        new EmployeeMenu(employee, input, printer, accountService, transactionService, noteService,logService).show();
     }
 }

@@ -8,7 +8,9 @@ import com.bankingapp.service.AccountService;
 import com.bankingapp.service.ActivityLogService;
 import com.bankingapp.service.TransactionService;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.math.BigDecimal;
 
@@ -69,6 +71,9 @@ public class EmployeeMenu {
         Long customerId = input.readLong("Customer ID: ");
         List<Account> accounts = accountService.getAllCustomerAccounts(customerId);
         printer.printAccounts(accounts);
+        if (customerId != null){
+            record(customerId, logService.VIEW_ACCOUNTS, "Viewed customer's accounts");
+        }
     }
 
     private void viewAccountHistory() {
@@ -97,6 +102,8 @@ public class EmployeeMenu {
             Account updated = accountService.getAccount(from.getAccountNum());
             System.out.println("Wire successful. New balance on " + from.getAccountNum()
                     + ": $" + updated.getBalance());
+            record(from.getCustomerId(), ActivityLogService.WIRE_TRANSFER,
+            "Wired $" + amount + " from account " + from.getAccountNum() + " to account " + toAccountNum);
         } else {
             System.out.println("Wire failed. Check the account numbers, amount, balance, and that both accounts are active.");
         }
@@ -109,6 +116,8 @@ public class EmployeeMenu {
         }
         if (accountService.freezeAccount(account.getAccountNum())) {
             System.out.println("Account " + account.getAccountNum() + " is now FROZEN.");
+            record(account.getCustomerId(), ActivityLogService.FREEZE_ACCOUNT,
+            "Froze account " + account.getAccountNum());
         } else {
             System.out.println("Could not freeze. Only ACTIVE accounts can be frozen.");
         }
@@ -121,6 +130,8 @@ public class EmployeeMenu {
         }
         if (accountService.unfreezeAccount(account.getAccountNum())) {
             System.out.println("Account " + account.getAccountNum() + " is now ACTIVE.");
+            record(account.getCustomerId(), ActivityLogService.FREEZE_ACCOUNT,
+            "Unfroze account " + account.getAccountNum());
         } else {
             System.out.println("Could not unfreeze. Only FROZEN accounts can be unfrozen.");
         }
@@ -143,6 +154,8 @@ public class EmployeeMenu {
         try {
             noteService.addNote(account.getAccountNum(), employee.getEmployeeId(), text, tags);
             System.out.println("Note added to account " + account.getAccountNum() + ".");
+            record(account.getCustomerId(), ActivityLogService.CREATE_NOTE,
+            "Added a note to account " + account.getAccountNum());
         } catch (IllegalArgumentException e) {
             System.out.println("Could not add note: " + e.getMessage());
         } catch (RuntimeException e) {
@@ -162,6 +175,34 @@ public class EmployeeMenu {
             System.out.println("Could not load notes: database error.");
         }
     }
+
+    private void viewActivityLog(){
+        Long customerId = input.readLong("Customer ID: ");
+        if(customerId == null){
+            System.out.println("Invalid customer ID.");
+            return;
+        }
+        try {
+            List<ActivityLog> logs = new ArrayList<>(logService.getLogsByCustomerId(customerId));
+            logs.sort(Comparator.comparing(ActivityLog::getTimestamp,
+                    Comparator.nullsLast(Comparator.reverseOrder())));
+            printer.printLogs(logs);
+        } catch (RuntimeException e) {
+            System.out.println("Could not load activity log: database error.");
+        }
+    }
+
+
+    private void record(Long customerId, String action, String details) {
+        try {
+            logService.log(employee.getEmployeeId(), customerId, action, details);
+        } catch (RuntimeException e) {
+            System.out.println("Warning: the action worked, but it could not be saved to the activity log.");
+        }
+    }
+
+
+
     private Account pickCustomerAccount(){
         Long customerId = input.readLong("Customer ID: ");
         List<Account> accounts = accountService.getAllCustomerAccounts(customerId);
@@ -181,9 +222,5 @@ public class EmployeeMenu {
             return null;
         }
         return accounts.get(choice.intValue() - 1);
-    }
-
-    private void viewActivityLog(){
-
     }
 }

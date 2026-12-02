@@ -3,6 +3,7 @@ package com.bankingapp.presentation;
 import com.bankingapp.model.Account;
 import com.bankingapp.model.AccountNote;
 import com.bankingapp.model.Transaction;
+import com.bankingapp.model.ActivityLog;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -68,4 +69,17 @@ public class Printer {
         }
     }
 
+    public void printLogs(List<ActivityLog> logs){
+        if (logs == null || logs.isEmpty()) {
+            System.out.println("No activity found.");
+            return;
+        }
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        for (ActivityLog log : logs) {
+            String when = log.getTimestamp() == null ? "unknown time" : log.getTimestamp().format(fmt);
+            System.out.printf("[%s] Employee #%d  %-5s %s%n",
+                    when, log.getEmployeeId(), log.getActionType(),
+                    log.getDetails() == null ? "" : log.getDetails());
+        }
+    }
 }
