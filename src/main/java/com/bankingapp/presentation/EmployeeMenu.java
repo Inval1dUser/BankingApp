@@ -95,20 +95,24 @@ public class EmployeeMenu {
         }
         Long toAccountNum = input.readLong("Wire TO (account number): ");
         BigDecimal amount = input.readAmount("Amount to wire: ");
-    
+
+        String text = input.readLine("Internal Note (required):  ");
+        while (text.isEmpty()) {
+            System.out.println("Note text is required.");
+            text = input.readLine("Internal Note (required): ");
+        }
         boolean isConfirm = transactionService.wireTransfer(
                 from.getAccountNum(), toAccountNum, amount, employee.getEmployeeId());
         
-        String text = input.readLine("Note (required):  ");
-        if (text.isEmpty()) {
-            System.out.println("Note text is required.");
-            return;
-        }
         if (isConfirm) {
             Account updated = accountService.getAccount(from.getAccountNum());
             System.out.println("Wire successful. New balance on " + from.getAccountNum()
                     + ": $" + updated.getBalance());
-            noteService.addNote(from.getAccountNum(), employee.getEmployeeId(), text, List.of("wire"));
+            try {
+                noteService.addNote(from.getAccountNum(), employee.getEmployeeId(), text, List.of("wire-transfer"));
+            } catch (RuntimeException e) {
+                System.out.println("Warning: the wire worked, but the note could not be saved.");
+            }            
             record(from.getCustomerId(), ActivityLogService.WIRE_TRANSFER,
             "Wired $" + amount + " from account " + from.getAccountNum() + " to account " + toAccountNum);
         } else {
@@ -121,11 +125,22 @@ public class EmployeeMenu {
         if (account == null) {
             return;
         }
+        String text = input.readLine("Reason for freeze (required):");
+        while(text.isEmpty()){
+            System.out.println("Note text is required.");
+            text = input.readLine("Reason for freeze (required): ");
+        }
         if (accountService.freezeAccount(account.getAccountNum())) {
             System.out.println("Account " + account.getAccountNum() + " is now FROZEN.");
+            try {
+                noteService.addNote(account.getAccountNum(), employee.getEmployeeId(),
+                        text, List.of("account-frozen"));
+            } catch (RuntimeException e) {
+                System.out.println("Warning: freeze worked, but the note could not be saved.");
+            }
             record(account.getCustomerId(), ActivityLogService.FREEZE_ACCOUNT,
-            "Froze account " + account.getAccountNum());
-        } else {
+                    "Froze account " + account.getAccountNum());
+        } else{
             System.out.println("Could not freeze. Only ACTIVE accounts can be frozen.");
         }
     }
@@ -135,11 +150,22 @@ public class EmployeeMenu {
         if (account == null) {
             return;
         }
+        String text = input.readLine("Reason for unfreeze (required): ");
+        while(text.isEmpty()){
+            System.out.println("Note text is required.");
+            text = input.readLine("Reason for unfreeze (required): ");
+        }
         if (accountService.unfreezeAccount(account.getAccountNum())) {
             System.out.println("Account " + account.getAccountNum() + " is now ACTIVE.");
+            try{
+                noteService.addNote(account.getAccountNum(), employee.getEmployeeId(),
+                                    text, List.of("account-unfrozen"));
+            } catch(RuntimeException e){
+                System.out.println("Warning: unfreeze worked, but the note could not be saved.");
+            }
             record(account.getCustomerId(), ActivityLogService.UNFREEZE_ACCOUNT,
             "Unfroze account " + account.getAccountNum());
-        } else {
+        } else{
             System.out.println("Could not unfreeze. Only FROZEN accounts can be unfrozen.");
         }
     }
