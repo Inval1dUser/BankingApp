@@ -1,9 +1,5 @@
 package com.bankingapp.presentation;
 
-import com.bankingapp.dao.Account.AccountDao;
-import com.bankingapp.dao.Account.AccountDaoImpl;
-import com.bankingapp.dao.Employee.EmployeeDao;
-import com.bankingapp.dao.Employee.EmployeeDaoImpl;
 import com.bankingapp.model.Employee;
 import com.bankingapp.model.Account;
 import com.bankingapp.model.ActivityLog;
@@ -26,7 +22,6 @@ public class EmployeeMenu {
     private final TransactionService transactionService;
     private final AccountNoteService noteService;
     private final ActivityLogService logService;
-    private AccountDao accountDao;
 
     public EmployeeMenu(Employee employee, InputHelper input, Printer printer,
                         AccountService accountService, TransactionService transactionService,
@@ -38,7 +33,6 @@ public class EmployeeMenu {
         this.accountService = accountService;
         this.transactionService = transactionService;
         this.logService = logService;
-        this.accountDao = new AccountDaoImpl();
     }
 
     public void show() {
@@ -100,40 +94,29 @@ public class EmployeeMenu {
             return;
         }
         Long toAccountNum = input.readLong("Wire TO (account number): ");
-        Account account = accountService.getAccount(toAccountNum);
-        if (account == null) {
-            System.out.println("Account Number not found.");
-            return;
-        }
-
         BigDecimal amount = input.readAmount("Amount to wire: ");
-        if(amount.doubleValue() > from.getBalance().doubleValue() || amount.doubleValue() < 0) {
-            System.out.println("Invalid wire amount.");
-            return;
+
+        String text = input.readLine("Internal Note (required):  ");
+        while (text.isEmpty()) {
+            System.out.println("Note text is required.");
+            text = input.readLine("Internal Note (required): ");
         }
-
-        boolean isConfirm = false;
-        String text = null;
-        try {
-            text = input.readLine("Note (required):  ");
-            if (text.isEmpty()) {
-                System.out.println("Note text is required.");
-                return;
-            }
-
-            isConfirm = transactionService.wireTransfer(
-                    from.getAccountNum(), toAccountNum, amount, employee.getEmployeeId());
-        } finally {
-            if (isConfirm) {
-                Account updated = accountService.getAccount(from.getAccountNum());
-                System.out.println("Wire successful. New balance on " + from.getAccountNum()
-                        + ": $" + updated.getBalance());
-                noteService.addNote(from.getAccountNum(), employee.getEmployeeId(), text, List.of("wire"));
-                record(from.getCustomerId(), ActivityLogService.WIRE_TRANSFER,
-                        "Wired $" + amount + " from account " + from.getAccountNum() + " to account " + toAccountNum);
-            } else {
-                System.out.println("Wire failed. Check the account numbers, amount, balance, and that both accounts are active.");
-            }
+        boolean isConfirm = transactionService.wireTransfer(
+                from.getAccountNum(), toAccountNum, amount, employee.getEmployeeId());
+        
+        if (isConfirm) {
+            Account updated = accountService.getAccount(from.getAccountNum());
+            System.out.println("Wire successful. New balance on " + from.getAccountNum()
+                    + ": $" + updated.getBalance());
+            try {
+                noteService.addNote(from.getAccountNum(), employee.getEmployeeId(), text, List.of("wire-transfer"));
+            } catch (RuntimeException e) {
+                System.out.println("Warning: the wire worked, but the note could not be saved.");
+            }            
+            record(from.getCustomerId(), ActivityLogService.WIRE_TRANSFER,
+            "Wired $" + amount + " from account " + from.getAccountNum() + " to account " + toAccountNum);
+        } else {
+            System.out.println("Wire failed. Check the account numbers, amount, balance, and that both accounts are active.");
         }
     }
 
@@ -142,11 +125,22 @@ public class EmployeeMenu {
         if (account == null) {
             return;
         }
+        String text = input.readLine("Reason for freeze (required):");
+        while(text.isEmpty()){
+            System.out.println("Note text is required.");
+            text = input.readLine("Reason for freeze (required): ");
+        }
         if (accountService.freezeAccount(account.getAccountNum())) {
             System.out.println("Account " + account.getAccountNum() + " is now FROZEN.");
+            try {
+                noteService.addNote(account.getAccountNum(), employee.getEmployeeId(),
+                        text, List.of("account-frozen"));
+            } catch (RuntimeException e) {
+                System.out.println("Warning: freeze worked, but the note could not be saved.");
+            }
             record(account.getCustomerId(), ActivityLogService.FREEZE_ACCOUNT,
-            "Froze account " + account.getAccountNum());
-        } else {
+                    "Froze account " + account.getAccountNum());
+        } else{
             System.out.println("Could not freeze. Only ACTIVE accounts can be frozen.");
         }
     }
@@ -156,11 +150,22 @@ public class EmployeeMenu {
         if (account == null) {
             return;
         }
+        String text = input.readLine("Reason for unfreeze (required): ");
+        while(text.isEmpty()){
+            System.out.println("Note text is required.");
+            text = input.readLine("Reason for unfreeze (required): ");
+        }
         if (accountService.unfreezeAccount(account.getAccountNum())) {
             System.out.println("Account " + account.getAccountNum() + " is now ACTIVE.");
+            try{
+                noteService.addNote(account.getAccountNum(), employee.getEmployeeId(),
+                                    text, List.of("account-unfrozen"));
+            } catch(RuntimeException e){
+                System.out.println("Warning: unfreeze worked, but the note could not be saved.");
+            }
             record(account.getCustomerId(), ActivityLogService.UNFREEZE_ACCOUNT,
             "Unfroze account " + account.getAccountNum());
-        } else {
+        } else{
             System.out.println("Could not unfreeze. Only FROZEN accounts can be unfrozen.");
         }
     }
