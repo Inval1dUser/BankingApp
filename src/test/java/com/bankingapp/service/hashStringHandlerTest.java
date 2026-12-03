@@ -39,6 +39,38 @@ class hashStringHandlerTest {
     }
 
     @Test
+    void hashSsn() {
+        String ssn = "111-22-3333";
+        String hashed = handler.hashSsn(ssn);
+
+        assertAll(
+                // 64 hex characters, and nothing of the SSN is visible
+                () -> assertTrue(hashed.matches("[0-9a-f]{64}"), "unexpected format: " + hashed),
+                () -> assertFalse(hashed.contains("111")),
+                // same SSN always gives the same hash, which is what makes UNIQUE work
+                () -> assertEquals(hashed, handler.hashSsn(ssn)),
+                () -> assertEquals(hashed, handler.hashSsn("111223333")),
+                // a different SSN gives a different hash
+                () -> assertNotEquals(hashed, handler.hashSsn("111-22-3334"))
+        );
+    }
+
+    @Test
+    void checkSsn() {
+        String hashed = handler.hashSsn("111-22-3333");
+
+        assertAll(
+                () -> assertTrue(handler.checkSsn("111-22-3333", hashed)),
+                () -> assertTrue(handler.checkSsn("111223333", hashed)),
+                () -> assertFalse(handler.checkSsn("111-22-3334", hashed)),
+                () -> assertFalse(handler.checkSsn(null, hashed)),
+                () -> assertFalse(handler.checkSsn("111-22-3333", null)),
+                () -> assertThrows(IllegalArgumentException.class, () -> handler.hashSsn(null)),
+                () -> assertThrows(IllegalArgumentException.class, () -> handler.hashSsn(" "))
+        );
+    }
+
+    @Test
     @Order(1)
     void hashStringReturnsHash() {
         Hash hash = handler.hashString("thisisateststring");

@@ -12,7 +12,7 @@ CREATE TABLE customers (
     date_of_birth          DATE,
     username               VARCHAR(100) NOT NULL UNIQUE,
     password_hash          VARCHAR(255) NOT NULL,
-    ssn                    VARCHAR(11) UNIQUE,
+    ssn                    VARCHAR(64) UNIQUE,  -- HMAC-SHA256 hash (64 hex chars), not the plain SSN
     account_creation_date  DATE DEFAULT CURRENT_DATE
 );
 
