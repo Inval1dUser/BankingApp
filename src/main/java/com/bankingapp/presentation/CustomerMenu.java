@@ -36,41 +36,66 @@ public class CustomerMenu {
     public void show() {
         while(true){
             try{
-                System.out.println("Loading...");
+                System.out.println("\nLoading...");
                 Thread.sleep(1000);
             } catch (InterruptedException e){
                 Thread.currentThread().interrupt();
             }
+            Printer.clearScreen();
             System.out.println("===== Customer Menu =====");
-            System.out.println("1. View my accounts");
-            System.out.println("2. Open a checking account");
-            System.out.println("3. Open a savings account");
-            System.out.println("4. Deposit");
-            System.out.println("5. Withdraw");
-            System.out.println("6. Transfer");
-            System.out.println("7. Transaction history");
-            System.out.println("8. Close an account");
-            System.out.println("9. Update my profile");
-            System.out.println("0. Logout");
+            System.out.println("[1] View my accounts");
+            System.out.println("[2] Open a checking account");
+            System.out.println("[3] Open a savings account");
+            System.out.println("[4] Deposit");
+            System.out.println("[5] Withdraw");
+            System.out.println("[6] Transfer");
+            System.out.println("[7] Transaction history");
+            System.out.println("[8] Close an account");
+            System.out.println("[9] Update my profile");
+            System.out.println("[0] Logout");
             String choice = input.readLine("> ");
             switch(choice){
-                case "1" -> viewAccounts();
-                case "2" -> openAccount("CHECKING");
-                case "3" -> openAccount("SAVINGS");
-                case "4" -> deposit();
-                case "5" -> withdraw();
-                case "6" -> transfer();
-                case "7" -> viewHistory();
-                case "8" -> closeAccount();
+                case "1" -> {
+                    viewAccounts(); 
+                    input.pressEnterToContinue();
+                    }
+                case "2" -> {
+                    openAccount("CHECKING");
+                    input.pressEnterToContinue();
+                }
+                case "3" -> {
+                    openAccount("SAVINGS");
+                    input.pressEnterToContinue();
+                }
+                case "4" -> {
+                    deposit();
+                    input.pressEnterToContinue();
+                }
+                case "5" -> {
+                    withdraw();
+                    input.pressEnterToContinue();
+                }
+                case "6" -> {
+                    transfer();
+                    input.pressEnterToContinue();
+                }
+                case "7" -> {
+                    viewHistory();
+                    input.pressEnterToContinue();
+                }
+                case "8" -> {
+                    closeAccount();
+                    input.pressEnterToContinue();
+                }
                 case "9" -> updateProfile();
                 case "0" -> {
-                    System.out.println("Logged out.");
+                    System.out.println("Securely logged out of user: "+ customer.getUsername());
+                    input.pressEnterToContinue();
                     return;
                 }
                 default -> System.out.println("Invalid choice.");
             }
         }
-
     }
 
     private void viewAccounts() {
@@ -97,12 +122,12 @@ public class CustomerMenu {
     private void updateProfile() {
         while (true) {
             System.out.println("===== Update Profile =====");
-            System.out.println("1. Change first name");
-            System.out.println("2. Change last name");
-            System.out.println("3. Change username");
-            System.out.println("4. Change password");
-            System.out.println("5. Change date of birth");
-            System.out.println("0. Back");
+            System.out.println("[1] Change first name");
+            System.out.println("[2] Change last name");
+            System.out.println("[3] Change username");
+            System.out.println("[4] Change password");
+            System.out.println("[5] Change date of birth");
+            System.out.println("[0] Back");
             String choice = input.readLine("> ");
             switch (choice) {
                 case "1" -> changeFirstName();
@@ -285,4 +310,5 @@ public class CustomerMenu {
         }
         return accounts.get(choice.intValue()-1);
     }
+
 }
