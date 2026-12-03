@@ -5,10 +5,13 @@ import com.bankingapp.model.Customer;
 import com.bankingapp.model.Transaction;
 
 import com.bankingapp.service.AccountService;
+import com.bankingapp.service.CustomerService;
 import com.bankingapp.service.TransactionService;
 
 import java.util.List;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 
 public class CustomerMenu {
@@ -17,14 +20,17 @@ public class CustomerMenu {
     private final Printer printer;
     private final AccountService accountService;
     private final TransactionService transactionService;
+    private final CustomerService customerService;
 
     public CustomerMenu(Customer customer, InputHelper input, Printer printer,
-                        AccountService accountService, TransactionService transactionService) {
+                        AccountService accountService, TransactionService transactionService,
+                        CustomerService customerService) {
         this.customer = customer;
         this.input = input;
         this.printer = printer;
         this.accountService = accountService;
         this.transactionService = transactionService;
+        this.customerService = customerService;
     }
 
     public void show() {
@@ -44,6 +50,7 @@ public class CustomerMenu {
             System.out.println("6. Transfer");
             System.out.println("7. Transaction history");
             System.out.println("8. Close an account");
+            System.out.println("9. Update my profile");
             System.out.println("0. Logout");
             String choice = input.readLine("> ");
             switch(choice){
@@ -55,6 +62,7 @@ public class CustomerMenu {
                 case "6" -> transfer();
                 case "7" -> viewHistory();
                 case "8" -> closeAccount();
+                case "9" -> updateProfile();
                 case "0" -> {
                     System.out.println("Logged out.");
                     return;
@@ -81,6 +89,114 @@ public class CustomerMenu {
             System.out.println("Could not open the account. Please try again.");
         } else {
             System.out.println(type + " account opened. Account number: " + created.getAccountNum());
+        }
+    }
+
+
+    //US-03: As a customer, I want to update my profile information so that my account details remain accurate.
+    private void updateProfile() {
+        while (true) {
+            System.out.println("===== Update Profile =====");
+            System.out.println("1. Change first name");
+            System.out.println("2. Change last name");
+            System.out.println("3. Change username");
+            System.out.println("4. Change password");
+            System.out.println("5. Change date of birth");
+            System.out.println("0. Back");
+            String choice = input.readLine("> ");
+            switch (choice) {
+                case "1" -> changeFirstName();
+                case "2" -> changeLastName();
+                case "3" -> changeUsername();
+                case "4" -> changePassword();
+                case "5" -> changeDateOfBirth();
+                case "0" -> {
+                    return;
+                }
+                default -> System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    private void changeFirstName() {
+        String newFirstName = input.readLine("New first name [current: " + customer.getFirstName() + "]: ");
+        try {
+            if (customerService.changeFirstName(customer.getCustomerId(), newFirstName)) {
+                customer.setFirstName(newFirstName.trim());
+                System.out.println("First name updated.");
+            } else {
+                System.out.println("Could not change your first name. Please try again.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void changeLastName() {
+        String newLastName = input.readLine("New last name [current: " + customer.getLastName() + "]: ");
+        try {
+            if (customerService.changeLastName(customer.getCustomerId(), newLastName)) {
+                customer.setLastName(newLastName.trim());
+                System.out.println("Last name updated.");
+            } else {
+                System.out.println("Could not change your last name. Please try again.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void changeUsername() {
+        String newUsername = input.readLine("New username [current: " + customer.getUsername() + "]: ");
+        try {
+            if (customerService.changeUsername(customer.getCustomerId(), newUsername)) {
+                customer.setUsername(newUsername.trim());
+                System.out.println("Username changed. Use it the next time you log in.");
+            } else {
+                System.out.println("Could not change your username. Please try again.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void changePassword() {
+        String current = input.readLine("Current password: ");
+        String newPassword = input.readLine("New password: ");
+        String confirm = input.readLine("Confirm new password: ");
+        if (!newPassword.equals(confirm)) {
+            System.out.println("The new passwords do not match.");
+            return;
+        }
+        try {
+            if (customerService.changePassword(customer.getCustomerId(), current, newPassword)) {
+                System.out.println("Password changed.");
+            } else {
+                System.out.println("Could not change your password. Please try again.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void changeDateOfBirth() {
+        String text = input.readLine("New date of birth, yyyy-mm-dd [current: " + customer.getDateOfBirth() + "]: ");
+        LocalDate dateOfBirth;
+        try {
+            dateOfBirth = LocalDate.parse(text);
+        } catch (DateTimeParseException e) {
+            System.out.println("Invalid date. Use the format yyyy-mm-dd, for example 1998-02-14.");
+            return;
+        }
+        try {
+            if (customerService.updateDateOfBirth(customer.getCustomerId(), dateOfBirth)) {
+                customer.setDateOfBirth(dateOfBirth);
+                System.out.println("Date of birth updated.");
+            } else {
+                System.out.println("Could not update your date of birth. Please try again.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
     }
 

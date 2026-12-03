@@ -104,7 +104,7 @@ public class ConsoleApp {
             System.out.println("Invalid username or password.");
             return;
         }
-        new CustomerMenu(customer, input, printer, accountService, transactionService).show();
+        new CustomerMenu(customer, input, printer, accountService, transactionService, customerService).show();
     }
 
     private void register() {

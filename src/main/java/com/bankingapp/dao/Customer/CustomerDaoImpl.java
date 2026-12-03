@@ -107,6 +107,7 @@ public class CustomerDaoImpl implements CustomerDao {
                     SET first_name = ?,
                     last_name =?,
                     date_of_birth=?,
+                    username=?,
                     password_hash=?,
                     ssn=?
                 WHERE customer_id = ?
@@ -116,9 +117,10 @@ public class CustomerDaoImpl implements CustomerDao {
                 ps.setString(1, customer.getFirstName());
                 ps.setString(2, customer.getLastName());
                 ps.setObject(3, customer.getDateOfBirth());
-                ps.setString(4, customer.getPasswordHash());
-                ps.setString(5, customer.getSsn());
-                ps.setLong(6, customer.getCustomerId());
+                ps.setString(4, customer.getUsername());
+                ps.setString(5, customer.getPasswordHash());
+                ps.setString(6, customer.getSsn());
+                ps.setLong(7, customer.getCustomerId());
 
                 int rows = ps.executeUpdate();
                 return rows == 1;

@@ -18,18 +18,6 @@ public class CustomerService {
         return handler.checkHash(initStr, hashPass);
     }
 
-    /*
-    convert password to hash
-      - hashPassword(String password)
-    convert Hash object to string
-       - getHashasString(Hash hash)
-    compare a given string against a hash string and verify they are the same
-      - compareAgainstHash(String password, String )
-    verify a given plain-string password match a given username
-    in the database
-      - verifyLoginAgainstHash(
-     */
-
     // US-01 - register a new customer
     public Customer register(String username, String password, 
                              String firstName, String lastName, 
@@ -64,7 +52,7 @@ public class CustomerService {
                 dateOfBirth,
                 username.trim(),
                 handler.convertToArgon2(password), //now stored in hashed form
-                ssn,
+                handler.hashSsn(ssn),
                 LocalDate.now()
             );
 
@@ -77,29 +65,110 @@ public class CustomerService {
 
     // US-02 - login
     public Customer login(String username, String password){
-        // blank input would not be accepted
        if(username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()){
             return null; 
         }
-        //looks up by username
         Customer customer = customerDao.findByUsername(username.trim());
         if (customer == null){
             return null;
         }
-        // plain text password check for now. will implement hashed passwords
         boolean isPasswordCorrect = handler.checkHash(password, customer.getPasswordHash());
         if (!Boolean.valueOf(isPasswordCorrect)) {
-            return null; //password is wrong
+            return null;
         }
 
-        return customer; //logged in
+        return customer;
     }
 
-    //US-03 - saves profile changes
-    public boolean updateProfile(Customer customer){
-        if(customer == null || customer.getCustomerId() == null){
+    /*
+     US-03: As a customer, I want to update my profile information so that my account details remain accurate.
+     The first name, last name, username, password and date of birth can be changed.
+    */
+
+    public boolean changeFirstName(Long customerId, String newFirstName) {
+        if (customerId == null) {
             return false;
         }
-        return customerDao.update(customer);
+        if (newFirstName == null || newFirstName.trim().isEmpty()) {
+            throw new IllegalArgumentException("First name is required.");
+        }
+        Customer stored = customerDao.findById(customerId);
+        if (stored == null) {
+            return false;
+        }
+        stored.setFirstName(newFirstName.trim());
+        return customerDao.update(stored);
+    }
+
+    public boolean changeLastName(Long customerId, String newLastName) {
+        if (customerId == null) {
+            return false;
+        }
+        if (newLastName == null || newLastName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Last name is required.");
+        }
+        Customer stored = customerDao.findById(customerId);
+        if (stored == null) {
+            return false;
+        }
+        stored.setLastName(newLastName.trim());
+        return customerDao.update(stored);
+    }
+
+    public boolean changeUsername(Long customerId, String newUsername) {
+        if (customerId == null) {
+            return false;
+        }
+        if (newUsername == null || newUsername.trim().isEmpty()) {
+            throw new IllegalArgumentException("Username is required.");
+        }
+        String username = newUsername.trim();
+
+        Customer stored = customerDao.findById(customerId);
+        if (stored == null) {
+            return false;
+        }
+        Customer owner = customerDao.findByUsername(username);
+        if (owner != null && !customerId.equals(owner.getCustomerId())) {
+            throw new IllegalArgumentException("Username '" + username + "' is already taken.");
+        }
+        stored.setUsername(username);
+        return customerDao.update(stored);
+    }
+
+    public boolean changePassword(Long customerId, String currentPassword, String newPassword) {
+        if (customerId == null) {
+            return false;
+        }
+        if (newPassword == null || newPassword.trim().isEmpty()) {
+            throw new IllegalArgumentException("New password is required.");
+        }
+        Customer stored = customerDao.findById(customerId);
+        if (stored == null) {
+            return false;
+        }
+        if (currentPassword == null || !handler.checkHash(currentPassword, stored.getPasswordHash())) {
+            throw new IllegalArgumentException("Current password is incorrect.");
+        }
+        if (newPassword.equals(currentPassword)) {
+            throw new IllegalArgumentException("New password must be different from the current one.");
+        }
+        stored.setPasswordHash(handler.convertToArgon2(newPassword));
+        return customerDao.update(stored);
+    }
+
+    public boolean updateDateOfBirth(Long customerId, LocalDate dateOfBirth) {
+        if (customerId == null) {
+            return false;
+        }
+        if (dateOfBirth != null && dateOfBirth.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Date of birth cannot be in the future.");
+        }
+        Customer stored = customerDao.findById(customerId);
+        if (stored == null) {
+            return false;
+        }
+        stored.setDateOfBirth(dateOfBirth);
+        return customerDao.update(stored);
     }
 }
