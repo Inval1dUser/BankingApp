@@ -38,15 +38,15 @@ public class EmployeeMenu {
     public void show() {
         while(true){
             System.out.println("===== Employee Menu =====");
-            System.out.println("1. Look up a customer's accounts");
-            System.out.println("2. View an account's transaction history");
-            System.out.println("3. Wire transfer for a customer");
-            System.out.println("4. Freeze an account");
-            System.out.println("5. Unfreeze an account");
-            System.out.println("6. Add a note to an account");
-            System.out.println("7. View notes on an account");
-            System.out.println("8. View activity log for a customer");
-            System.out.println("0. Logout");
+            System.out.println("[1] Look up a customer's accounts");
+            System.out.println("[2] View an account's transaction history");
+            System.out.println("[3] Wire transfer for a customer");
+            System.out.println("[4] Freeze an account");
+            System.out.println("[5] Unfreeze an account");
+            System.out.println("[6] Add a note to an account");
+            System.out.println("[7] View notes on an account");
+            System.out.println("[8] View activity log for a customer");
+            System.out.println("[0] Logout");
             String choice = input.readLine("> ");
             switch(choice){
                 case "1" -> lookUpCustomer();
