@@ -45,4 +45,8 @@ public class InputHelper {
             }
         }
     }
+
+     public void pressEnterToContinue(){
+        readLine("\n\nPress [Enter] to return to main menu...");
+     }
 }
