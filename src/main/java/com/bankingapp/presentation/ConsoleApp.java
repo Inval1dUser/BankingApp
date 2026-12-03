@@ -76,12 +76,12 @@ public class ConsoleApp {
 
     public void run() {
         while(true){
+            Printer.clearScreen();
             System.out.println("===== Welcome to the Bank =====");
-            System.out.println("1. Customer login");
-            System.out.println("2. Register");
-            System.out.println("3. Employee login");
-            System.out.println("0. Exit");
-
+            System.out.println("[1] Customer login");
+            System.out.println("[2] Register");
+            System.out.println("[3] Employee login");
+            System.out.println("[0] Exit");
             String choice = input.readLine("> ");
             switch(choice){
                 case "1" -> customerLogin();
@@ -115,16 +115,19 @@ public class ConsoleApp {
         LocalDate dob = input.readDate("Date of birth (YYYY-MM-DD): ");
         if(dob == null){
             System.out.println("Invalid date. Please use YYYY-MM-DD.");
+            input.pressEnterToContinue();
             return;
         }
-        String ssn = input.readLine("SSN: ");
+        String ssn = input.readLine("SSN (XXX-XX-XXXX): ");
         try {
             Customer customer = customerService.register(username, password, firstName, lastName, dob, ssn);
             System.out.println("Registration successful! You can now log in as " + customer.getUsername() + ".");
         } catch (IllegalArgumentException e) {
             System.out.println("Registration failed: " + e.getMessage());
+            input.pressEnterToContinue();
         } catch (SQLException e) {
             System.out.println("Registration failed: database error.");
+            input.pressEnterToContinue();
         }
     }
 

@@ -82,4 +82,9 @@ public class Printer {
                     log.getDetails() == null ? "" : log.getDetails());
         }
     }
+
+    public static void clearScreen(){
+        System.out.println("\033[H\033[2J");
+        System.out.flush();
+    }
 }
