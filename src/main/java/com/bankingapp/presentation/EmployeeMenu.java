@@ -3,6 +3,7 @@ package com.bankingapp.presentation;
 import com.bankingapp.model.Employee;
 import com.bankingapp.model.Account;
 import com.bankingapp.model.ActivityLog;
+import com.bankingapp.model.AccountNote;
 import com.bankingapp.service.AccountNoteService;
 import com.bankingapp.service.AccountService;
 import com.bankingapp.service.ActivityLogService;
@@ -37,6 +38,7 @@ public class EmployeeMenu {
 
     public void show() {
         while(true){
+            Printer.clearScreen();
             System.out.println("===== Employee Menu =====");
             System.out.println("[1] Look up a customer's accounts");
             System.out.println("[2] View an account's transaction history");
@@ -46,6 +48,7 @@ public class EmployeeMenu {
             System.out.println("[6] Add a note to an account");
             System.out.println("[7] View notes on an account");
             System.out.println("[8] View activity log for a customer");
+            System.out.println("[9] Search notes by tag");
             System.out.println("[0] Logout");
             String choice = input.readLine("> ");
             switch(choice){
@@ -57,6 +60,7 @@ public class EmployeeMenu {
                 case "6" -> addNotes();
                 case "7" -> viewNotes();
                 case "8" -> viewActivityLog();
+                case "9" -> searchNotesByTag();
                 case "0" -> {
                     System.out.println("Logged out.");
                     return;
@@ -72,25 +76,29 @@ public class EmployeeMenu {
         List<Account> accounts = accountService.getAllCustomerAccounts(customerId);
         printer.printAccounts(accounts);
         if (customerId != null){
-            record(customerId, logService.VIEW_ACCOUNTS, "Viewed customer's accounts");
+            record(customerId, ActivityLogService.VIEW_ACCOUNTS, "Viewed customer's accounts");
         }
+        input.pressEnterToContinue();
     }
 
     private void viewAccountHistory() {
         Account account = pickCustomerAccount();
         if (account == null) {
             System.out.println("Account not found.");
+            input.pressEnterToContinue();
             return;
         }
         System.out.println("History for account " + account.getAccountNum()
                 + " (" + account.getAccountType() + ", " + account.getStatus() + ")");
         printer.printTransactions(transactionService.getHistory(account.getAccountNum()));
+        input.pressEnterToContinue();
     }
 
     private void wireTransfer() {
         System.out.println("Wire FROM:");
         Account from = pickCustomerAccount();
         if (from == null) {
+            input.pressEnterToContinue();
             return;
         }
         Long toAccountNum = input.readLong("Wire TO (account number): ");
@@ -118,11 +126,13 @@ public class EmployeeMenu {
         } else {
             System.out.println("Wire failed. Check the account numbers, amount, balance, and that both accounts are active.");
         }
+        input.pressEnterToContinue();
     }
 
     private void freezeAccount() {
         Account account = pickCustomerAccount();
         if (account == null) {
+            input.pressEnterToContinue();
             return;
         }
         String text = input.readLine("Reason for freeze (required):");
@@ -143,11 +153,13 @@ public class EmployeeMenu {
         } else{
             System.out.println("Could not freeze. Only ACTIVE accounts can be frozen.");
         }
+        input.pressEnterToContinue();
     }
     
     private void unfreezeAccount() {
         Account account = pickCustomerAccount();
         if (account == null) {
+            input.pressEnterToContinue();
             return;
         }
         String text = input.readLine("Reason for unfreeze (required): ");
@@ -168,16 +180,19 @@ public class EmployeeMenu {
         } else{
             System.out.println("Could not unfreeze. Only FROZEN accounts can be unfrozen.");
         }
+        input.pressEnterToContinue();
     }
 
     private void addNotes(){
         Account account = pickCustomerAccount();
         if (account == null) {
+            input.pressEnterToContinue();
             return;
         }
         String text = input.readLine("Note: ");
         if (text.isEmpty()) {
             System.out.println("Note text is required.");
+            input.pressEnterToContinue();
             return;
         }
         System.out.println("Suggested tags: " + String.join(", ", AccountNoteService.SUGGESTED_TAGS));
@@ -194,11 +209,13 @@ public class EmployeeMenu {
         } catch (RuntimeException e) {
             System.out.println("Could not add note: database error.");
         }
+        input.pressEnterToContinue();
     }
 
     private void viewNotes(){
         Account account = pickCustomerAccount();
         if (account == null) {
+            input.pressEnterToContinue();
             return;
         }
         System.out.println("Notes for account " + account.getAccountNum() + ":");
@@ -207,12 +224,14 @@ public class EmployeeMenu {
         } catch (RuntimeException e) {
             System.out.println("Could not load notes: database error.");
         }
+        input.pressEnterToContinue();
     }
 
     private void viewActivityLog(){
         Long customerId = input.readLong("Customer ID: ");
         if(customerId == null){
             System.out.println("Invalid customer ID.");
+            input.pressEnterToContinue();
             return;
         }
         try {
@@ -223,6 +242,7 @@ public class EmployeeMenu {
         } catch (RuntimeException e) {
             System.out.println("Could not load activity log: database error.");
         }
+        input.pressEnterToContinue();
     }
 
 
@@ -234,7 +254,25 @@ public class EmployeeMenu {
         }
     }
 
-
+    private void searchNotesByTag() {
+        Account account = pickCustomerAccount();
+        if (account == null) {
+            input.pressEnterToContinue();
+            return;
+        }
+    
+        System.out.println("Suggested tags: " + String.join(", ", AccountNoteService.SUGGESTED_TAGS));
+        String tag = input.readLine("Tag to search for: ");
+    
+        try {
+            List<AccountNote> found = noteService.getNotesByTag(account.getAccountNum(), tag);
+            System.out.println("Notes for account " + account.getAccountNum() + " tagged '" + tag + "':");
+            printer.printNotes(found);   // prints "No notes found." if the list is empty
+        } catch (RuntimeException e) {
+            System.out.println("Could not search notes: database error.");
+        }
+        input.pressEnterToContinue();
+    }
 
     private Account pickCustomerAccount(){
         Long customerId = input.readLong("Customer ID: ");
