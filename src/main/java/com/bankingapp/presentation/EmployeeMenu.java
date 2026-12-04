@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class EmployeeMenu {
     private final Employee employee;
@@ -227,15 +228,72 @@ public class EmployeeMenu {
         input.pressEnterToContinue();
     }
 
-    private void viewActivityLog(){
+    private void viewActivityLog() {
         Long customerId = input.readLong("Customer ID: ");
-        if(customerId == null){
+        if (customerId == null) {
             System.out.println("Invalid customer ID.");
             input.pressEnterToContinue();
             return;
         }
+    
+        System.out.println("[1] All activity");
+        System.out.println("[2] Filter by employee ID");
+        System.out.println("[3] Filter by action type");
+        System.out.println("[4] Filter by date range");
+        String choice = input.readLine("> ");
+    
         try {
             List<ActivityLog> logs = new ArrayList<>(logService.getLogsByCustomerId(customerId));
+    
+            if (choice.equals("2")) {
+                Long employeeId = input.readLong("Employee ID: ");
+                if (employeeId == null) {
+                    System.out.println("Invalid employee ID.");
+                    input.pressEnterToContinue();
+                    return;
+                }
+                List<ActivityLog> filtered = new ArrayList<>();
+                for (ActivityLog log : logs) {
+                    if (employeeId.equals(log.getEmployeeId())) {
+                        filtered.add(log);
+                    }
+                }
+                logs = filtered;
+            } else if (choice.equals("3")) {
+                System.out.println("Actions: VIEW_ACCOUNTS, WIRE_TRANSFER, FREEZE_ACCOUNT, UNFREEZE_ACCOUNT, CREATE_NOTE");
+                String action = input.readLine("Action type: ").trim().toUpperCase();
+                List<ActivityLog> filtered = new ArrayList<>();
+                for (ActivityLog log : logs) {
+                    if (action.equals(log.getActionType())) {
+                        filtered.add(log);
+                    }
+                }
+                logs = filtered;
+            } else if (choice.equals("4")) {
+                LocalDate from = input.readDate("From (YYYY-MM-DD): ");
+                LocalDate to = input.readDate("To (YYYY-MM-DD): ");
+                if (from == null || to == null) {
+                    System.out.println("Invalid date. Please use YYYY-MM-DD.");
+                    input.pressEnterToContinue();
+                    return;
+                }
+                List<ActivityLog> filtered = new ArrayList<>();
+                for (ActivityLog log : logs) {
+                    if (log.getTimestamp() == null) {
+                        continue;
+                    }
+                    LocalDate day = log.getTimestamp().toLocalDate();
+                    if (!day.isBefore(from) && !day.isAfter(to)) {
+                        filtered.add(log);
+                    }
+                }
+                logs = filtered;
+            } else if (!choice.equals("1")) {
+                System.out.println("Invalid choice.");
+                input.pressEnterToContinue();
+                return;
+            }
+    
             logs.sort(Comparator.comparing(ActivityLog::getTimestamp,
                     Comparator.nullsLast(Comparator.reverseOrder())));
             printer.printLogs(logs);

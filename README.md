@@ -21,7 +21,7 @@ Banking data lives in **PostgreSQL**. Employee notes and activity logs live in *
 - Log in with employee credentials, look up a customer's accounts, and view any account's history.
 - Send a wire transfer on a customer's behalf. A note is required, and the transaction records the employee's ID.
 - Freeze `ACTIVE` accounts and unfreeze `FROZEN` ones. A reason is required and is saved as a note.
-- Add notes with tags, view an account's notes, search an account's notes by tag, and view a customer's activity log.
+- Add notes with tags, view an account's notes, search an account's notes by tag, and view a customer's activity log (all actions, or filtered by employee ID, action type, or date range).
 
 Customers and employees log in separately and get separate menus. Notes and logs are never shown to customers.
 
@@ -221,7 +221,6 @@ mvn test -Dtest=TransactionServiceTest              # one class
 ## Known limitations
 
 - **Transfers aren't one database transaction.** Each DAO call commits on its own. If crediting the receiver fails, the sender's balance is restored by a second update.
-- **Missing console options:** filtering history by type or date, filtering logs by action type, and creating employees.
 - **Missing note features:** filtering by author or date, searching by several tags, listing tags in use, and a list of open `suspicious-activity` flags.
 - **Tag search is partial.** `AccountNotesDao.getNotesByTags` ignores `accountId`. `AccountNoteService.getNotesByTag` filters one account's notes in memory.
 - **The database name is hard-coded.** The MongoDB DAOs use `"BankingDB"`; only the no-argument `MongoCollectionHandler()` reads `DATABASE_NAME`.
