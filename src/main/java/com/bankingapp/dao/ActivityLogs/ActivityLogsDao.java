@@ -1,8 +1,6 @@
 package com.bankingapp.dao.ActivityLogs;
 
-import com.bankingapp.model.AccountNote;
 import com.bankingapp.model.ActivityLog;
-import org.bson.BsonObjectId;
 import org.bson.Document;
 
 import java.io.IOException;

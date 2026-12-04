@@ -2,7 +2,6 @@ package com.bankingapp.dao.Account;
 
 import com.bankingapp.model.Account;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.math.BigDecimal;
 

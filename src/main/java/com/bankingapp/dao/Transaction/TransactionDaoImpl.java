@@ -2,9 +2,7 @@ package com.bankingapp.dao.Transaction;
 
 import com.bankingapp.model.Transaction;
 import com.bankingapp.util.Postgres.ConnectionUtil;
-import org.bson.types.ObjectId;
 
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

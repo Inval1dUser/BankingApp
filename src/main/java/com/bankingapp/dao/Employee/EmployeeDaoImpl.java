@@ -3,7 +3,6 @@ package com.bankingapp.dao.Employee;
 import com.bankingapp.model.Employee;
 import com.bankingapp.util.Postgres.ConnectionUtil;
 
-import javax.swing.plaf.basic.BasicInternalFrameTitlePane;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
