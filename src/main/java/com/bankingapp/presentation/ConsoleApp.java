@@ -138,6 +138,7 @@ public class ConsoleApp {
         Employee employee = employeeService.login(username, password);
         if(employee == null){
             System.out.println("Invalid username or passowrd.");
+            input.pressEnterToContinue();
             return;
         }
         new EmployeeMenu(employee, input, printer, accountService, transactionService, noteService,logService).show();

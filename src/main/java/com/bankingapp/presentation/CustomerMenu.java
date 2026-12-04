@@ -11,6 +11,7 @@ import com.bankingapp.service.TransactionService;
 import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 
 
@@ -270,13 +271,37 @@ public class CustomerMenu {
         }
     }
 
+    //US-17 History Filters
     private void viewHistory() {
         Account account = pickAccount();
-        if(account == null){
+        if (account == null) {
             return;
         }
-        List <Transaction> history = transactionService.getHistory(account.getAccountNum());
-        printer.printTransactions(history);
+        Long accountNum = account.getAccountNum();
+    
+        System.out.println("[1] All transactions");
+        System.out.println("[2] Filter by type");
+        System.out.println("[3] Filter by date range");
+        String choice = input.readLine("> ");
+    
+        if (choice.equals("2")) {
+            System.out.println("Types: DEPOSIT, WITHDRAWAL, TRANSFER_IN, TRANSFER_OUT, WIRE");
+            String type = input.readLine("Type: ");
+            printer.printTransactions(transactionService.getHistoryByType(accountNum, type));
+        } else if (choice.equals("3")) {
+            LocalDate from = input.readDate("From (YYYY-MM-DD): ");
+            LocalDate to = input.readDate("To (YYYY-MM-DD): ");
+            if (from == null || to == null) {
+                System.out.println("Invalid date. Please use YYYY-MM-DD.");
+            } else {
+                printer.printTransactions(transactionService.getHistoryByDateRange(
+                        accountNum, from.atStartOfDay(), to.atTime(LocalTime.MAX)));
+            }
+        } else if (choice.equals("1")) {
+            printer.printTransactions(transactionService.getHistory(accountNum));
+        } else {
+            System.out.println("Invalid choice.");
+        }
     }
 
     private void closeAccount() {

@@ -10,7 +10,7 @@ public interface AccountNotesDao extends AutoCloseable {
     @Override
     void close(); // closes the MongoDB connection
     Document create(AccountNote note) throws IOException; // creates / adds a new note
-    List<AccountNote> getNotesByAccountID(Long accountId); // this might have to be a list of notes
+    List<AccountNote> getNotesByAccountID(Long accountId);
     List<AccountNote> getNotesByTags(Long accountId, String tag);
     boolean updateNoteById(String noteId, String note); //note id will be the MongoDB object ID
     boolean addTagByNoteId(String tag, String noteId);
