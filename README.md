@@ -1,388 +1,230 @@
-# Project Instructions
+# BankingApp
 
-## Project Overview
+A console banking application written in Java.
 
-You will build a console-based banking application using Java. The application will allow customers to register, manage bank accounts, deposit and withdraw money, transfer money between accounts, and review their transaction history. It will also allow bank employees to log in, assist customers with account operations (such as wire transfers), and record notes and activity logs on customer accounts.
+- **Customers** register, open checking and savings accounts, move money and review their transaction history.
+- **Employees** look up customers, send wire transfers, freeze and unfreeze accounts, and keep notes and an activity log on accounts.
 
-Your application will use **two databases, each with a distinct responsibility**:
+Banking data lives in **PostgreSQL**. Employee notes and activity logs live in **MongoDB**.
 
-- **PostgreSQL (via JDBC)** stores the core banking data: customers, employees, bank accounts, and transactions. It is the system of record for all balances and money movement.
-- **MongoDB (via the MongoDB Java Driver)** stores employee-authored account notes and activity logs, for example a note describing why a wire transfer was performed, or a flag describing suspicious activity an employee noticed on an account. Each note can carry a list of **tags** (short labels such as `suspicious-activity` or `customer-request`) so that notes can be grouped and searched by topic.
+## Features
 
-You will use the DAO design pattern to separate the application's business logic from its database logic. Each database will have its own set of DAO interfaces and implementations. Service classes must depend only on the DAO interfaces, never on JDBC or MongoDB driver classes directly.
+**Customers**
+- Register and log in. Passwords are stored as Argon2id hashes (random salt + pepper).
+- Open checking or savings accounts and view balances.
+- Deposit, withdraw and transfer between accounts. Overdrafts are rejected, and frozen or closed accounts can't send or receive money.
+- View transaction history.
+- Close an account once its balance is $0.00.
+- Update their first name, last name, username, password and date of birth.
 
-This is a backend-focused project. All user interaction will take place through a command-line or console interface.
+**Employees**
+- Log in with employee credentials, look up a customer's accounts, and view any account's history.
+- Send a wire transfer on a customer's behalf. A note is required, and the transaction records the employee's ID.
+- Freeze `ACTIVE` accounts and unfreeze `FROZEN` ones. A reason is required and is saved as a note.
+- Add notes with tags, view an account's notes, search an account's notes by tag, and view a customer's activity log.
 
-## Tools and Technologies Used
+Customers and employees log in separately and get separate menus. Notes and logs are never shown to customers.
 
-Required technologies:
-- Java
-- Maven or Gradle
-- PostgreSQL
-- JDBC
-- MongoDB
-- MongoDB Java Driver
-- Git
-- GitHub
-- JUnit
+## Technologies
 
-## Required Concepts
-- Object-oriented programming
-- Interfaces and abstraction
-- Encapsulation
-- Collections
-- Exception handling
-- Input validation
-- Layered application architecture
-- DAO design pattern
-- CRUD operations
-- SQL queries and JDBC transactions
-- NoSQL document operations and queries, including array fields (e.g., note tags) and multikey indexes
-- Polyglot persistence (using a relational and a document database together, each for what it does best)
-- Role-based access control (customer vs. employee)
-- Externalized configuration
-- Unit testing
+Java 27, Maven, PostgreSQL (JDBC 42.7.4), MongoDB (`mongodb-driver-sync` 5.6.0, local or Atlas), Password4j 1.8.4 (Argon2), JUnit 5.11.4, Git/GitHub. Optional: Node.js, `@faker-js/faker` and mongosh for mock MongoDB data.
 
-## Suggested Architecture
+## Architecture
 
-Your application should contain the following layers.
+```
+src/main/java/com/bankingapp
+├── presentation/   ConsoleApp (entry point), CustomerMenu, EmployeeMenu, InputHelper, Printer
+├── service/        Business rules and hashing (hashStringHandler)
+├── dao/            An interface and an implementation per entity
+├── model/          Customer, Employee, Account, Transaction, AccountNote, ActivityLog
+├── util/           Postgres/ConnectionUtil, MongoDB/MongoConnectionUtil, MongoDB/MongoCollectionHandler
+├── exception/      Application exceptions
+└── configs/        pepper.properties
+```
 
-### Presentation Layer
-The presentation layer manages all console-based interaction with the user.
+Requests flow `Console menu -> Service -> DAO interface -> JDBC or MongoDB driver`.
 
-Responsibilities include:
-- Displaying menus and available actions appropriate to the logged-in user's role (customer or employee)
-- Reading and validating console input
-- Displaying results and error messages
-- Sending user requests to the service layer
-- Avoiding direct database access and business logic
+- **Presentation** shows menus, reads input and prints results. It has no SQL or MongoDB code.
+- **Service** enforces the rules: valid amounts, no overdrafts, account status, required notes, tag normalization, hashing.
+- **DAO** reads and writes the databases and maps rows and documents to models.
+- **Wiring:** `ConsoleApp.main` creates the DAO implementations and passes them to the services.
 
-### Service Layer
-The service layer contains the banking rules and application workflows.
+Services depend only on DAO interfaces, so tests can substitute in-memory stubs.
 
-Responsibilities include:
-- Processing customer registration and authentication
-- Processing employee authentication and enforcing employee-only operations
-- Managing customer and account operations
-- Processing deposits, withdrawals, transfers, and employee-initiated wire transfers
-- Validating account ownership, account status, and user role
-- Coordinating data access operations across PostgreSQL and MongoDB
-- Enforcing banking and transaction rules
-- Creating and retrieving transaction records
-- Creating, retrieving, and managing employee notes and activity logs
-- Validating and normalizing note tags (e.g., trimming, lowercasing, removing duplicates) before notes are saved
+## Database design
 
-### Data Access Layer
-The data access layer handles communication with PostgreSQL and MongoDB.
+| Data | Database | Why |
+|---|---|---|
+| Customers, employees, accounts, transactions | PostgreSQL | System of record for money. Foreign keys and `UNIQUE` / `CHECK` constraints protect it. |
+| Account notes, activity logs | MongoDB | Free-text records with a flexible shape. Tags are an array field that MongoDB can index. |
 
-Responsibilities include:
-- Defining DAO interfaces for banking data (e.g., customers, employees, accounts, transactions)
-- Implementing the banking DAO interfaces for PostgreSQL using JDBC
-- Defining DAO interfaces for notes and logs (e.g., account notes, activity logs)
-- Implementing the notes/logs DAO interfaces for MongoDB using the MongoDB Java Driver, including queries that filter notes by one or more tags
-- Performing create, read, update, and delete operations
-- Mapping database rows and documents to Java objects
-- Handling database-specific errors and connection logic, and translating them into application-level exceptions
+### PostgreSQL
 
-### Model Layer
-The model layer represents the application's core business data.
+The full schema is in [`src/main/resources/db/schema.sql`](src/main/resources/db/schema.sql).
 
-Responsibilities include:
-- Defining customers, employees, bank accounts, transactions, account notes (including a list of tags), and activity log entries
-- Storing the fields and relationships required by the application
-- Encapsulating model data
-- Supporting consistent use of data across the service and DAO layers
-
-### Configuration Layer
-The configuration layer wires the application together and manages connection settings for both databases.
-
-Responsibilities include:
-- Reading PostgreSQL and MongoDB connection settings from an external configuration source (e.g., a properties file excluded from Git, or environment variables)
-- Creating and providing the PostgreSQL and MongoDB DAO implementations to the service layer
-- Managing database connections and closing them cleanly on application exit
-- Keeping credentials and connection values outside the source code
-
-## Instructions
-
-### 1. Set Up the Project
-
-Create a Java application using Maven or Gradle as the build tool.
-
-Initialize a Git repository and commit project changes regularly throughout development (you should have a commit history showing multiple commits).
-
-### 2. Create the Application Models
-
-At minimum, the application should include models for:
-
-- Customers
-- Employees
-- Bank accounts
-- Transactions
-- Account notes (with a list of string tags)
-- Activity log entries
-
-### 3. Design the PostgreSQL Database
-
-Design a relational database that stores customer, employee, account, and transaction information.
-
-Your design should:
-- Use primary keys, foreign keys, and appropriate constraints (e.g., `NOT NULL`, `UNIQUE`, `CHECK` constraints on balances and amounts)
-- Distinguish customers from employees (separate tables, or a shared user table with a role column)
-- Record which employee, if any, initiated a transaction (e.g., a nullable `initiated_by_employee_id` column)
-- Support an account status that employees can change (e.g., `ACTIVE`, `FROZEN`, `CLOSED`)
-
-Include the SQL schema (DDL) script in the repository.
-
-### 4. Design the MongoDB Database
-
-Design a MongoDB database that stores employee notes and activity logs.
-
-At minimum, create collections for:
-
-- **Account notes** — free-text notes written by employees about a specific account. Each note should include at least: the account ID it refers to, the authoring employee's ID, the note text, a list of one or more tags that categorize the note (see below), a creation timestamp, and optionally a related transaction ID.
-- **Activity logs** — records of significant employee actions (e.g., viewing a customer's accounts, initiating a wire transfer, freezing or unfreezing an account, creating a note). Each entry should include at least: the employee ID, the action type, the affected account or customer ID, a timestamp, and a details field.
-
-#### Note Tags
-
-Tags are how notes are categorized. There is no separate category field: a note's tags *are* its categories. Because a note can have several tags, a single note can belong to every category it relates to (for example, a note can be both a `wire-transfer` note and a `customer-request` note). In your design:
-
-- Store tags as an **array of strings** on each note document (e.g., `"tags": ["wire-transfer", "customer-request"]`). Every note should have at least one tag, and may have several.
-- Use tags for all note organization, filtering, and searching (e.g., "show all `suspicious-activity` notes on this account").
-- Decide on a consistent tag format and apply it automatically. A recommended format is lowercase words separated by hyphens (e.g., `Suspicious Activity` is saved as `suspicious-activity`), with surrounding whitespace removed, empty values rejected, and duplicates removed.
-- Create an index on the `tags` field (MongoDB creates a multikey index for array fields) so that searching notes by tag is efficient.
-
-There is no required list of tags. You may define a starter set in your application to suggest to employees, and employees may also create new tags when none of the existing ones fit. Some example tags:
-
-| Tag | Example use |
+| Table | Key columns |
 |---|---|
-| `general` | General note that doesn't fit a more specific tag |
-| `suspicious-activity` | Unusual transactions or behavior that should be investigated |
-| `customer-request` | Action taken because the customer asked for it |
-| `wire-transfer` | Note related to a wire transfer an employee performed |
-| `identity-verified` | Employee confirmed the customer's identity |
-| `fraud-review` | Account or transaction is under fraud review |
-| `account-frozen` / `account-unfrozen` | Note explaining a freeze or unfreeze |
-| `large-deposit` / `large-withdrawal` | Unusually large movement of money |
-| `customer-contact` | Record of a call, visit, or message with the customer |
-| `address-change` | Customer updated contact or address information |
-| `complaint` | Customer raised a complaint |
-| `follow-up-required` | Another employee needs to take further action |
-| `resolved` | The issue described in earlier notes has been closed |
+| `customers` | `customer_id` PK, unique `username`, Argon2 `password_hash`, unique `ssn` (HMAC-SHA256 hash, not the plain SSN) |
+| `employees` | `employee_id` PK, unique `username`, Argon2 `password_hash` |
+| `accounts` | `account_num` PK, `customer_id` FK, `account_type` (`CHECKING`/`SAVINGS`), `status` (`ACTIVE`/`FROZEN`/`CLOSED`), `balance` with `CHECK (balance >= 0)` |
+| `transactions` | `transaction_id` PK, `transaction_type` (`DEPOSIT`/`WITHDRAWAL`/`TRANSFER_IN`/`TRANSFER_OUT`/`WIRE`), `amount > 0`, `resulting_balance`, sender and receiver account FKs, nullable `initiated_by_employee_id` FK |
 
-For example, a note written when an employee performs a wire transfer at a customer's request might have the tags `["wire-transfer", "customer-request", "identity-verified"]`. A later note flagging that transfer as unusual might have the tags `["suspicious-activity", "wire-transfer", "follow-up-required"]`.
+A transfer or wire writes two transaction rows: the sender's (`TRANSFER_OUT` or `WIRE`) and the receiver's (`TRANSFER_IN`). Each account's history shows its own side.
 
-Because notes and logs reference data that lives in PostgreSQL, decide how cross-database references will be stored (e.g., storing the PostgreSQL account ID in each document) and document that decision. Create indexes that support your most common queries (e.g., notes by account ID and date, and notes by tag).
+### MongoDB
 
-### 5. Define the DAO Interfaces
+Both collections are in the `BankingDB` database.
 
-Create DAO interfaces that define the database operations required by the service layer.
+```js
+// accountNotes
+{ _id: ObjectId(...),
+  accountId: NumberLong(1000000001),   // accounts.account_num
+  employeeId: NumberLong(1),           // employees.employee_id
+  note: "Customer asked for a wire to account 1000000003.",
+  tags: ["wire-transfer", "customer-request"],
+  timestamp: ISODate("2026-12-01T15:30:00Z") }
 
-- Banking DAO interfaces should support the customer, employee, account, and transaction operations described in the user stories and checklist.
-- Notes/log DAO interfaces should support creating, retrieving, filtering, and (where your rules allow) updating notes and log entries. Note DAO operations should include finding notes by tag (on a single account and across all accounts) and retrieving the distinct set of tags already in use.
+// activityLogs
+{ _id: ObjectId(...),
+  employeeId: NumberLong(1),           // employees.employee_id
+  customerId: NumberLong(1),           // customers.customer_id
+  actionType: "WIRE_TRANSFER",         // VIEW_ACCOUNTS, WIRE_TRANSFER, FREEZE_ACCOUNT, UNFREEZE_ACCOUNT, CREATE_NOTE
+  timestamp: ISODate("2026-12-01T15:30:02Z"),
+  details: "Wired $250.00 from account 1000000001 to account 1000000003" }
+```
 
-Service classes must depend on these interfaces only, so that each implementation can be replaced with a test double (mock or in-memory fake) during unit testing.
+The app doesn't create indexes. Create them once in mongosh:
 
-### 6. Implement Data Access for PostgreSQL and MongoDB
+```js
+use BankingDB
+db.accountNotes.createIndex({ accountId: 1, timestamp: -1 })
+db.accountNotes.createIndex({ tags: 1 })                       // multikey index for tag searches
+db.activityLogs.createIndex({ customerId: 1, timestamp: -1 })
+db.activityLogs.createIndex({ actionType: 1 })
+```
 
-Implement the banking DAO interfaces for PostgreSQL with JDBC, using prepared statements and proper resource management (e.g., try-with-resources).
+### Note tags
 
-Implement the notes/log DAO interfaces for MongoDB with the MongoDB Java Driver. Use MongoDB's array query operators (e.g., `$in` to match notes having any of several tags, `$all` to match notes having all of them) to implement tag searches.
+`AccountNoteService` normalizes tags before saving: trim, lowercase, collapse spaces/underscores/hyphens into one hyphen, drop blanks and duplicates. A note with no usable tags is saved as `general`.
 
-### 7. Implement Configuration
+| Typed | Saved as |
+|---|---|
+| `" Customer Request "` | `customer-request` |
+| `"fraud_review"` | `fraud-review` |
+| `"wire-transfer, Wire Transfer"` | `wire-transfer` |
+| *(blank)* | `general` |
 
-Create a configuration mechanism that supplies connection settings for both databases and constructs the DAO implementations the services need.
+Suggested tags shown to employees: `general`, `suspicious-activity`, `customer-request`, `wire-transfer`, `identity-verified`, `fraud-review`, `account-frozen`, `account-unfrozen`, `customer-contact`, `follow-up-required`, `resolved`. Employees can also type new ones.
 
-Connection URLs, usernames, and passwords must come from configuration, not from source code. Provide a sample configuration file (e.g., `application.properties.example`) with placeholder values, and exclude the real file from Git.
+## Cross-database consistency
 
-### 8. Implement the Banking and Employee Services
+MongoDB documents reference PostgreSQL rows by storing their IDs (`accountId`, `employeeId`, `customerId`). MongoDB can't enforce these, so the app does: employees pick accounts that were loaded from PostgreSQL.
 
-Create service-layer logic that supports all required customer, employee, account, transaction, and note operations.
+PostgreSQL is the system of record:
 
-The service layer should enforce validation, role-based permissions, account ownership, account status, balance requirements, and transaction rules. It should also normalize and validate note tags (according to the format you chose in step 4) before notes are saved, so that the same tag is never stored in two different forms.
+1. **PostgreSQL first.** MongoDB is written only after the banking change succeeds.
+2. **MongoDB failures never undo banking changes.** If a note or log write fails, the wire, freeze or unfreeze stays in place and the employee sees a warning, for example `Warning: the wire worked, but the note could not be saved.`
+3. **Notes are collected first.** A required note is typed before the action runs.
+4. **Recovery is manual.** A lost note can be re-entered with **Add a note to an account**. A failed log entry is reported but not retried.
 
-Define and implement a strategy for operations that touch both databases. PostgreSQL is the system of record for money movement: a banking transaction must never be rolled back or left incomplete because a MongoDB write failed. If a related note or log write fails, the application should report the problem clearly and handle it in a defined way (e.g., warn the employee and allow the note to be re-entered). Document your strategy in the README.
+## Setup
 
-### 9. Create the Console Interface
+**Prerequisites:** Java 27+, Maven and PostgreSQL. Optional: Node.js and mongosh for mock data and indexes.
 
-Create a clear console interface that allows:
+**1. PostgreSQL.** Create a database, then load the schema and sample data:
 
-- **Customers** to register, log in, manage accounts, perform transactions, and view transaction history.
-- **Employees** to log in, look up customers and accounts, perform wire transfers, freeze or unfreeze accounts, create and view account notes, and view activity logs. When creating a note, employees should be able to enter one or more tags (e.g., as a comma-separated list) and see suggested or existing tags. When viewing notes, each note's tags should be displayed, and employees should be able to search notes by tag.
+```bash
+createdb <your_database>
+psql -d <your_database> -f src/main/resources/db/schema.sql
+psql -d <your_database> -f src/main/resources/db/sample_data.sql
+```
 
-The interface should provide understandable menus, prompts, results, and error messages, and should only show options the current user is permitted to use.
+> `schema.sql` **drops** the four tables before recreating them.
 
-### 10. Add Validation and Exception Handling
+**2. MongoDB.** Use a local server or an Atlas cluster. On Atlas, add your IP address under **Network Access**, or the connection fails with an SSL error. The collections are created on first write. Create the [indexes](#mongodb) above.
 
-Validate all user input and business operations.
+Optional mock data (random IDs, doesn't match the PostgreSQL sample data):
 
-The application should handle invalid input, missing records, duplicate data, unauthorized actions (including customers attempting employee-only actions), insufficient balances, invalid transactions, operations on frozen or closed accounts, and errors from either database without unexpectedly terminating.
+```bash
+npm install
+mongosh "<your_mongodb_connection_url>" accountNotesGenerate.js
+mongosh "<your_mongodb_connection_url>" activityLogsGenerate.js
+```
 
-### 11. Test the Application
+**3. Configuration.** Git ignores these two files, so create them in `src/main/resources/`:
 
-Create unit tests for the most important service-layer, banking, and note/logging rules.
+```properties
+# sqldb.properties
+CONNECTION_URL=jdbc:postgresql://localhost:5432/<your_database>
+CONNECTION_USERNAME=<your_username>
+CONNECTION_PASSWORD=<your_password>
+```
 
-Tests should verify successful operations as well as invalid or rejected operations, including role-based permission checks, tag normalization and validation (e.g., `" Customer Request "` becomes `customer-request`, duplicates are removed, and blank tags are rejected), searching notes by tag, and the behavior when a MongoDB write fails after a successful PostgreSQL operation.
+```properties
+# mongodb.properties  (Atlas: mongodb+srv://<user>:<password>@<cluster-host>/)
+CONNECTION_URL=mongodb://localhost:27017/
+DATABASE_NAME=BankingDB
+```
 
-The service layer should be testable without requiring a live PostgreSQL or MongoDB database.
+Hashing reads a pepper from `src/main/java/com/bankingapp/configs/pepper.properties`. The sample passwords were hashed with it, so changing it breaks the sample logins.
 
-### 12. Document the Project
+> Configuration files are opened by relative path, so run the app from the project root.
 
-Create a README.md that explains:
+## Running
 
-- The application purpose
-- Features (customer and employee)
-- Technologies used
-- Project architecture
-- PostgreSQL database design (with schema or ER diagram)
-- MongoDB database design (collections, sample documents, indexes)
-- Note tag format rules and the suggested tags your application offers
-- Why each type of data is stored in the database it is
-- How cross-database references and consistency are handled
-- Configuration process
-- How employee accounts are created or seeded
-- Setup and run instructions (including starting both databases)
-- Test instructions
-- DAO implementation
-- Known limitations
-- Optional enhancements completed
+```bash
+mvn compile exec:java -Dexec.mainClass=com.bankingapp.Main                    # optional: checks both connections
+mvn compile exec:java -Dexec.mainClass=com.bankingapp.presentation.ConsoleApp  # starts the app
+```
 
-Do not commit passwords, credentials, or private database connection values to the repository.
+In IntelliJ, run `com.bankingapp.presentation.ConsoleApp` with the working directory set to the project root.
 
-## User Stories
+Choose menu options by typing a number and pressing Enter.
 
-### Customer Registration and Authentication
+### Sample logins
 
-US-01: As a new customer, I want to register for an account so that I can access the banking application.
+| Role | Username | Password |
+|---|---|---|
+| Employee (ID 1) | `rgreen` | `hash_rachel` |
+| Employee (ID 2) | `jlee` | `hash_jordan` |
+| Customer (ID 1) | `alice` | `hash_alice` |
+| Customer (ID 2) | `bob` | `hash_bob` |
 
-US-02: As a registered customer, I want to log in securely so that I can access my bank accounts.
+Alice owns accounts `1000000001` (checking) and `1000000002` (savings). Bob owns `1000000003` (checking). Most employee actions ask for a **customer ID**, then list that customer's accounts to choose from.
 
-US-03: As a customer, I want to update my profile information so that my account details remain accurate.
+### Employee accounts
 
-US-04: As a customer, I want my password or PIN to be stored securely so that my credentials are protected.
+Employees can't register through the console. They are created by seeding (`sample_data.sql`), by calling `EmployeeService.createEmployee(...)` from code, or by inserting a row whose `password_hash` came from `hashStringHandler.convertToArgon2(...)`.
 
-### Bank Account Management
+## Tests
 
-US-05: As a customer, I want to open a checking account so that I can manage everyday transactions.
+```bash
+mvn test                                            # everything (needs both databases)
+mvn test -Dtest='hashStringHandlerTest,*StubTest'   # no database needed
+mvn test -Dtest=TransactionServiceTest              # one class
+```
 
-US-06: As a customer, I want to open a savings account so that I can store money separately.
+- **No database needed:** `CustomerServiceProfileStubTest`, `AccountServiceFreezeStubTest` and `hashStringHandlerTest`. The stub tests swap the DAO for an in-memory class.
+- **Database needed:** the other service tests and all `dao/` and `util/` tests, using the databases in your properties files. They insert rows and mostly delete them afterwards, so use a development database loaded with `schema.sql` and `sample_data.sql`.
 
-US-07: As a customer, I want to view all of my accounts so that I can understand my banking relationship.
+## DAO implementation
 
-US-08: As a customer, I want to view the balance of an account so that I know how much money is available.
+- **PostgreSQL (`CustomerDao`, `EmployeeDao`, `AccountDao`, `TransactionDao`):** each method opens a connection through `ConnectionUtil`, runs a `PreparedStatement`, and closes both with try-with-resources.
+- **MongoDB (`AccountNotesDao`, `ActivityLogsDao`):** each opens a `MongoCollectionHandler` in its constructor and closes it in `close()`. `ConsoleApp` closes both on exit. Tag updates use `$addToSet`.
 
-US-09: As a customer, I want to close an eligible account so that I can remove an account I no longer need.
+## Extras
 
-### Deposits and Withdrawals
+- SSNs are stored as an HMAC-SHA256 hash keyed with the pepper, and duplicates are still rejected.
+- Faker scripts generate mock notes and logs.
+- Service tests run against stub DAOs, with no database.
 
-US-10: As a customer, I want to deposit money into an account so that I can increase its balance.
+## Known limitations
 
-US-11: As a customer, I want to withdraw money from an account so that I can access my funds.
-
-US-12: As a customer, I want the application to prevent overdrafts so that my account balance does not become invalid.
-
-### Transfers
-
-US-13: As a customer, I want to transfer money between my accounts so that I can organize my funds.
-
-US-14: As a customer, I want to transfer money to another valid account so that I can send funds to another customer.
-
-US-15: As a customer, I want a transfer to complete as one operation so that money is not removed unless it is also deposited successfully.
-
-### Transaction History
-
-US-16: As a customer, I want to view my transaction history so that I can review activity on my account.
-
-US-17: As a customer, I want to filter transactions by type or date so that I can locate specific activity.
-
-US-18: As a customer, I want each transaction to show its amount, date, type, and resulting balance so that I can understand its effect.
-
-### Employee Access
-
-US-19: As a bank employee, I want to log in with employee credentials so that I can access employee-only features.
-
-US-20: As a bank employee, I want to search for a customer and view their accounts, balances, and transaction history so that I can assist them.
-
-US-21: As a bank stakeholder, I want customers to be blocked from employee-only features so that internal tools and information remain protected.
-
-### Employee Account Operations
-
-US-22: As a bank employee, I want to perform a wire transfer on a customer's behalf so that I can process requests the customer cannot complete themselves.
-
-US-23: As a bank employee, I want to be required to enter a note when I perform a wire transfer so that there is a record of why and at whose request it was made.
-
-US-24: As a bank employee, I want to freeze an account I believe is compromised so that no further withdrawals or transfers can be made from it until it is reviewed.
-
-US-25: As a bank employee, I want to unfreeze an account after review, with a note explaining the outcome, so that the customer can resume normal activity.
-
-US-26: As a customer, I want to see a clear message when my account is frozen so that I know to contact the bank.
-
-### Account Notes
-
-US-27: As a bank employee, I want to add a text note to an account so that other employees know about relevant interactions or concerns.
-
-US-28: As a bank employee, I want to categorize a note by tagging it (e.g., `general`, `wire-transfer`, `suspicious-activity`, `customer-contact`) so that notes are easy to organize and find.
-
-US-29: As a bank employee, I want to flag suspicious activity on an account with a note tagged `suspicious-activity`, optionally linking it to a specific transaction, so that it can be investigated.
-
-US-30: As a bank employee, I want to view all notes on an account, newest first, so that I understand its history before taking action.
-
-US-31: As a bank employee, I want to filter notes by tag, author, or date range so that I can find specific notes quickly.
-
-US-32: As a bank employee, I want to attach more than one tag to a note (e.g., both `wire-transfer` and `customer-request`) so that a note that covers several topics appears under each of them.
-
-US-33: As a bank employee, I want to see each note's tags when viewing an account's notes so that I can quickly understand what each note is about.
-
-US-34: As a bank employee, I want to search notes by one or more tags, on a single account or across all accounts, so that I can find related notes (e.g., every note tagged `fraud-review`).
-
-US-35: As a bank employee, I want to see suggested tags and tags already in use when writing a note so that I reuse existing tags instead of creating near-duplicates.
-
-US-36: As a bank stakeholder, I want tags to be saved in a consistent format (e.g., lowercase and hyphen-separated, with no duplicates or blank values) so that the same tag is never recorded in different forms.
-
-US-37: As a bank employee, I want to see a list of accounts with open suspicious-activity flags (e.g., accounts with a `suspicious-activity` note and no later `resolved` note) so that I can prioritize reviews.
-
-US-38: As a bank stakeholder, I want notes to be preserved once written (corrections are added as new notes or tracked edits, not silent overwrites) so that the record can be trusted.
-
-US-39: As a bank stakeholder, I want employee notes to be hidden from customers so that internal observations remain confidential.
-
-### Activity Logs
-
-US-40: As a bank stakeholder, I want significant employee actions (wire transfers, freezing/unfreezing accounts, creating notes, viewing customer accounts) to be logged automatically so that employee activity can be audited.
-
-US-41: As a bank employee, I want to view the activity log for an account so that I can see which employees have acted on it and when.
-
-US-42: As a bank employee, I want to filter activity logs by employee, action type, or date range so that I can investigate specific events.
-
-### Data Persistence
-
-US-43: As a developer, I want banking data stored in PostgreSQL so that balances and transactions benefit from relational integrity and ACID transactions.
-
-US-44: As a developer, I want notes and logs stored in MongoDB so that variable, text-heavy records can be stored and queried flexibly.
-
-US-45: As a developer, I want the service layer to depend only on DAO interfaces so that business logic is not tied to database-specific code and can be tested with test doubles.
-
-US-46: As a developer, I want a failure to save a note or log entry to never undo or corrupt a completed banking transaction, and to be clearly reported, so that the system of record stays correct.
-
-### Reliability and Validation
-
-US-47: As a user, I want clear error messages when an operation fails so that I understand how to correct the problem.
-
-US-48: As a bank stakeholder, I want invalid and unauthorized transactions to be rejected so that customer accounts remain protected.
-
-US-49: As a developer, I want important business rules, including role permissions and note/logging rules, covered by tests so that changes do not introduce unexpected defects.
-
-## Project Requirements Checklist
-- Project is built as a Java application using Maven or Gradle and follows a clean, organized package structure with appropriate separation of concerns.
-- Application implements appropriate object-oriented design using well-defined model classes and follows the layered architecture (Presentation, Service, Data Access, Model, and Configuration).
-- Application uses PostgreSQL (via JDBC) for customers, employees, accounts, and transactions, and MongoDB (via the MongoDB Java Driver) for employee account notes and activity logs, with each accessed only through DAO interfaces.
-- Application supports two roles (customer and employee) and enforces role-based access to features and data.
-- Employee features include customer/account lookup, wire transfers with a required note, freezing/unfreezing accounts, creating and filtering account notes, flagging suspicious activity, and viewing activity logs.
-- Account notes store a list of string tags in a consistent, normalized format. Employees can add tags when creating notes, view tags on existing notes, and search notes by one or more tags, supported by an index on the `tags` field.
-- Significant employee actions are automatically recorded in MongoDB activity logs.
-- Operations spanning both databases follow a defined, documented consistency strategy in which PostgreSQL remains the system of record.
-- Application implements all user stories while enforcing appropriate business rules, validation, and exception handling.
-- Application uses secure and appropriate database practices, including prepared statements and JDBC transactions (PostgreSQL), appropriate indexes (MongoDB), proper resource management, securely hashed credentials, and externalized configuration values.
-- Console interface provides a clear, intuitive user experience with role-appropriate menus, navigation, input validation, and user-friendly error messages.
-- Application demonstrates clean, maintainable, and well-documented code that follows established Java coding standards and best practices.
-- Application includes a comprehensive suite of automated tests covering the application's business logic, role permissions, note/logging rules, and critical functionality, runnable without live databases.
-- Project includes a complete README with setup instructions, architecture overview, both database designs, configuration, and execution steps.
-- Project is maintained in a Git repository with meaningful commit history demonstrating consistent development throughout the project.
+- **Transfers aren't one database transaction.** Each DAO call commits on its own. If crediting the receiver fails, the sender's balance is restored by a second update.
+- **Missing console options:** filtering history by type or date, filtering logs by action type, and creating employees.
+- **Missing note features:** filtering by author or date, searching by several tags, listing tags in use, and a list of open `suspicious-activity` flags.
+- **Tag search is partial.** `AccountNotesDao.getNotesByTags` ignores `accountId`. `AccountNoteService.getNotesByTag` filters one account's notes in memory.
+- **The database name is hard-coded.** The MongoDB DAOs use `"BankingDB"`; only the no-argument `MongoCollectionHandler()` reads `DATABASE_NAME`.
+- **The `exception/` classes aren't thrown yet.** Services return `null` or `false`, so failure messages list possible causes instead of the exact one.
+- **Sample SSNs are plain text** in `sample_data.sql`. Customers who register through the app get hashed SSNs.
+- **`pepper.properties` is committed** so the sample logins work. A real deployment would keep it out of Git.
