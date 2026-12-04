@@ -127,6 +127,7 @@ public class ConsoleApp {
         try {
             Customer customer = customerService.register(username, password, firstName, lastName, dob, ssn);
             System.out.println("Registration successful! You can now log in as " + customer.getUsername() + ".");
+            input.pressEnterToContinue();
         } catch (IllegalArgumentException e) {
             System.out.println("Registration failed: " + e.getMessage());
             input.pressEnterToContinue();
