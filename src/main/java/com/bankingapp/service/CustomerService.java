@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class CustomerService {
-    final hashStringHandler handler = new hashStringHandler();
+    final HashStringHandler handler = new HashStringHandler();
     private final CustomerDao customerDao;
 
     public CustomerService(CustomerDao customerDao){

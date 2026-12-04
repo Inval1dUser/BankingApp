@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class hashStringHandlerTest {
-    hashStringHandler handler = new hashStringHandler();
+    HashStringHandler handler = new HashStringHandler();
 
     @Test
     @Order(3)

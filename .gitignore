@@ -40,3 +40,4 @@ build/
 src/main/resources/sqldb.properties
 .idea/dataSources.xml
 src/main/resources/mongodb.properties
+src/main/java/com/bankingapp/configs/pepper.properties

@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CustomerServiceTest {
     CustomerDao dao = new CustomerDaoImpl();
     CustomerService service = new CustomerService(dao);
-    hashStringHandler handler = new hashStringHandler();
+    HashStringHandler handler = new HashStringHandler();
     private static final SecureRandom secureRand = new SecureRandom();
 
     /// a new, unsaved customer holding a plain-text password

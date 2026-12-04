@@ -64,7 +64,7 @@ class EmployeeServiceTest {
 
         assertNotNull(empLogin);
 
-        hashStringHandler handler = new hashStringHandler();
+        HashStringHandler handler = new HashStringHandler();
         String storedHash = empLogin.getPasswordHash();
 
         assertAll(
@@ -98,7 +98,7 @@ class EmployeeServiceTest {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 assertTrue(rs.next(), "Expected user to exist");
-                assertTrue(new hashStringHandler().checkHash(empPass, rs.getString("password_hash")));
+                assertTrue(new HashStringHandler().checkHash(empPass, rs.getString("password_hash")));
             }
         }
     }

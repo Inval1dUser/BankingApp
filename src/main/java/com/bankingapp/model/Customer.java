@@ -3,7 +3,7 @@ package com.bankingapp.model;
 import javax.swing.*;
 import java.time.LocalDate;
 
-import com.bankingapp.service.hashStringHandler;
+import com.bankingapp.service.HashStringHandler;
 
 public class Customer {
     private Long customerId;
@@ -14,7 +14,7 @@ public class Customer {
     private String passwordHash;
     private String ssn;
     private LocalDate accountCreationDate;
-    private hashStringHandler handler = new hashStringHandler();
+    private HashStringHandler handler = new HashStringHandler();
 
     public Customer(){
     }

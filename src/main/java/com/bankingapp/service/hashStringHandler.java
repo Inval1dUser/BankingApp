@@ -2,7 +2,6 @@ package com.bankingapp.service;
 
 import com.password4j.Argon2Function;
 import com.password4j.Hash;
-import com.password4j.HashBuilder;
 import com.password4j.Password;
 
 import javax.crypto.Mac;
@@ -16,10 +15,10 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Properties;
 
-public class hashStringHandler {
+public class HashStringHandler {
     protected Properties props = new Properties();
 
-    public hashStringHandler() {
+    public HashStringHandler() {
     }
     
 

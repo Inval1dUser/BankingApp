@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 public class EmployeeService {
     private final EmployeeDao employeeDao;
-    private hashStringHandler handler = new hashStringHandler();
+    private HashStringHandler handler = new HashStringHandler();
 
     public EmployeeService(EmployeeDao employeeDao){
         this.employeeDao = employeeDao;

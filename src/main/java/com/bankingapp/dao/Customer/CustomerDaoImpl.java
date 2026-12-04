@@ -1,7 +1,7 @@
 package com.bankingapp.dao.Customer;
 
 import com.bankingapp.model.Customer;
-import com.bankingapp.service.hashStringHandler;
+import com.bankingapp.service.HashStringHandler;
 import com.bankingapp.util.Postgres.ConnectionUtil;
 
 import java.sql.Connection;
@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class CustomerDaoImpl implements CustomerDao {
-    final hashStringHandler hashStringHandler = new hashStringHandler();
+    final HashStringHandler hashStringHandler = new HashStringHandler();
     
     // US-03, US-20 — load customer / employee lookup
     @Override

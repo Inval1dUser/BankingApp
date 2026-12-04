@@ -2,7 +2,7 @@ package com.bankingapp.dao.Customer;
 
 import com.bankingapp.model.Account;
 import com.bankingapp.model.Customer;
-import com.bankingapp.service.hashStringHandler;
+import com.bankingapp.service.HashStringHandler;
 import com.bankingapp.util.Postgres.ConnectionUtil;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -72,9 +72,9 @@ class CustomerDaoImplTest {
          */
         String passStr = "customPassword123";
         Customer defaultUser = getDefaultCustomer();
-        defaultUser.setPasswordHash(new hashStringHandler().convertToArgon2(passStr));
+        defaultUser.setPasswordHash(new HashStringHandler().convertToArgon2(passStr));
 
-        hashStringHandler handler = new hashStringHandler();
+        HashStringHandler handler = new HashStringHandler();
         String hashedPass = defaultUser.getPasswordHash();
 
         assertAll(
