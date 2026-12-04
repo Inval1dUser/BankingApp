@@ -91,7 +91,11 @@ public class ConsoleApp {
                     System.out.println("Goodbye!");
                     return;
                 }
-                default -> System.out.println("Invalid Choice.");
+                default -> {
+                    System.out.println("Invalid Choice.");
+                    input.pressEnterToContinue();
+
+                }
             }
         }
     }
@@ -102,6 +106,7 @@ public class ConsoleApp {
         Customer customer = customerService.login(username, password);
         if(customer == null){
             System.out.println("Invalid username or password.");
+            input.pressEnterToContinue();
             return;
         }
         new CustomerMenu(customer, input, printer, accountService, transactionService, customerService).show();

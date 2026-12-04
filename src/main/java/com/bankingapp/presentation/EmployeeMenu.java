@@ -39,6 +39,12 @@ public class EmployeeMenu {
 
     public void show() {
         while(true){
+            try{
+                System.out.println("\nLoading...");
+                Thread.sleep(500);
+            } catch (InterruptedException e){
+                Thread.currentThread().interrupt();
+            }
             Printer.clearScreen();
             System.out.println("===== Employee Menu =====");
             System.out.println("[1] Look up a customer's accounts");
@@ -63,10 +69,14 @@ public class EmployeeMenu {
                 case "8" -> viewActivityLog();
                 case "9" -> searchNotesByTag();
                 case "0" -> {
-                    System.out.println("Logged out.");
+                    System.out.println("Securely logged out of user: " + employee.getUsername());
+                    input.pressEnterToContinue();
                     return;
                 }
-                default -> System.out.println("Invalid choice");
+                default -> {
+                    System.out.println("Invalid choice");
+                    input.pressEnterToContinue();
+                }
             }
         }
 
